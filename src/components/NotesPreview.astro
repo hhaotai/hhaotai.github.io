@@ -1,0 +1,208 @@
+---
+import { getCollection } from 'astro:content';
+import { ui } from '../data/site';
+import {
+  estimateReadingMinutes,
+  formatYearMonth,
+  localePrefix,
+  withBase,
+  type Locale,
+} from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+
+const entries = (
+  await getCollection('notes', (entry) => entry.data.lang === locale && !entry.data.draft)
+)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 4);
+
+const archiveHref = withBase(`${localePrefix(locale)}/notes/`);
+---
+
+<section class="content-section" id="notes" aria-labelledby="notes-heading">
+  <div class="container">
+    <header class="section-head">
+      <div class="section-head-copy">
+        <span class="eyebrow-mono">{t.sections.notesEyebrow}</span>
+        <h2 class="section-title" id="notes-heading">{t.sections.notesTitle}</h2>
+        <p class="section-subtitle">{t.sections.notesSubtitle}</p>
+      </div>
+
+      {
+        entries.length > 0 && (
+          <a class="view-all-link no-print" href={archiveHref}>
+            <span>{t.sections.viewAllNotes}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </header>
+
+    {
+      entries.length > 0 ? (
+        <div class="notes-grid">
+          {entries.map((note) => {
+            const noteHref = withBase(`${localePrefix(locale)}/notes/${note.data.slugKey}/`);
+            const mins = estimateReadingMinutes(note.body || '');
+            return (
+              <a class="note-card" href={noteHref}>
+                <div class="note-card-meta">
+                  <time datetime={note.data.pubDate.toISOString().slice(0, 10)}>
+                    {formatYearMonth(note.data.pubDate)}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span class="note-cat">{note.data.category}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {mins} {t.notes.minRead}
+                  </span>
+                </div>
+
+                <h3>{note.data.title}</h3>
+                <p class="note-desc">{note.data.description}</p>
+
+                <div class="note-card-footer">
+                  <div class="note-tags">
+                    {note.data.tags.slice(0, 3).map((tag) => (
+                      <span class="tag-chip">{tag}</span>
+                    ))}
+                  </div>
+                  <span class="read-arrow" aria-hidden="true">→</span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="empty-notes">{t.sections.emptyNotes}</p>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .view-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+
+  .view-all-link:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .note-card {
+    display: flex;
+    flex-direction: column;
+    padding: 25px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .note-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .note-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .note-cat {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .note-card h3 {
+    margin-top: 12px;
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 550;
+    line-height: 1.35;
+    color: var(--ink);
+    transition: color 160ms ease;
+  }
+
+  .note-card:hover h3 {
+    color: var(--accent);
+  }
+
+  .note-desc {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--body);
+    text-wrap: pretty;
+  }
+
+  .note-card-footer {
+    margin-top: auto;
+    padding-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .note-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .read-arrow {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--muted);
+    transition: transform 160ms ease, color 160ms ease;
+  }
+
+  .note-card:hover .read-arrow {
+    transform: translateX(4px);
+    color: var(--accent);
+  }
+
+  .empty-notes {
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+
+  @media (max-width: 820px) {
+    .notes-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

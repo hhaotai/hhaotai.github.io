@@ -1,0 +1,411 @@
+---
+import { ongoingProjects, profile, publications, ui } from '../data/site';
+import { isExternalHref, withBase, type Locale } from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const hasStealthProjects = ongoingProjects.some((p) => p.stealth);
+---
+
+{
+  ongoingProjects.length > 0 && (
+    <section class="content-section" id="research" aria-labelledby="research-heading">
+      <div class="container">
+        <header class="section-head">
+          <div class="section-head-copy">
+            <span class="eyebrow-mono">{t.sections.projectsEyebrow}</span>
+            <h2 class="section-title" id="research-heading">{t.sections.projectsTitle}</h2>
+            <p class="section-subtitle">{t.sections.projectsSubtitle}</p>
+          </div>
+        </header>
+
+        {hasStealthProjects && (
+          <div class="stealth-callout" role="note">
+            <div class="stealth-icon" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </div>
+            <div class="stealth-text">
+              <strong>{t.sections.stealthNoticeTitle}:</strong> {t.sections.stealthNoticeBody}
+            </div>
+          </div>
+        )}
+
+        <div class="projects-grid">
+          {ongoingProjects.map((project) => (
+            <article class="project-card">
+              <div class="project-top">
+                <span class="project-period">{project.period[locale]}</span>
+                <span class:list={['status-badge', { 'is-stealth': project.stealth }]}>
+                  <span class="badge-dot" aria-hidden="true" />
+                  <span>{project.status[locale]}</span>
+                </span>
+              </div>
+
+              <h3>{project.title[locale]}</h3>
+              <p class="project-role">{project.role[locale]}</p>
+              <p class="project-summary">{project.summary[locale]}</p>
+
+              <ul class="project-highlights">
+                {project.highlights[locale].map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+
+              <div class="project-bottom">
+                <div class="project-tags">
+                  {project.tags[locale].map((tag) => (
+                    <span class="tag-chip">{tag}</span>
+                  ))}
+                </div>
+
+                {project.links && project.links.length > 0 ? (
+                  <div class="project-links">
+                    {project.links.map((link) => {
+                      const ext = isExternalHref(link.href);
+                      return (
+                        <a
+                          href={withBase(link.href)}
+                          target={ext ? '_blank' : undefined}
+                          rel={ext ? 'noopener noreferrer' : undefined}
+                        >
+                          {link.label[locale]} ↗
+                        </a>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p class="availability-note">
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>{project.availabilityNote[locale]}</span>
+                  </p>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  publications.length > 0 && (
+    <section class="content-section" id="publications" aria-labelledby="publications-heading">
+      <div class="container">
+        <header class="section-head">
+          <div class="section-head-copy">
+            <span class="eyebrow-mono">{t.sections.publicationsEyebrow}</span>
+            <h2 class="section-title" id="publications-heading">{t.sections.publicationsTitle}</h2>
+            <p class="section-subtitle">{t.sections.publicationsSubtitle}</p>
+          </div>
+        </header>
+
+        <div class="pub-list">
+          {publications.map((pub) => (
+            <article class="pub-item">
+              <div class="pub-year">{pub.year}</div>
+              <div class="pub-content">
+                <h3>{pub.title}</h3>
+                <p class="pub-authors">
+                  {pub.authors.map((author, idx) => (
+                    <>
+                      {author === profile.name.en ? <strong>{author}</strong> : author}
+                      {idx < pub.authors.length - 1 ? ', ' : ''}
+                    </>
+                  ))}
+                </p>
+                <p class="pub-venue">
+                  <em>{pub.venue}</em>
+                  {pub.status && <span class="pub-status"> · {pub.status[locale]}</span>}
+                </p>
+                <div class="pub-links">
+                  {pub.paperUrl && (
+                    <a href={withBase(pub.paperUrl)} target="_blank" rel="noopener noreferrer">
+                      PDF / arXiv ↗
+                    </a>
+                  )}
+                  {pub.codeUrl && (
+                    <a href={withBase(pub.codeUrl)} target="_blank" rel="noopener noreferrer">
+                      Code ↗
+                    </a>
+                  )}
+                  {pub.projectUrl && (
+                    <a href={withBase(pub.projectUrl)} target="_blank" rel="noopener noreferrer">
+                      Project ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .stealth-callout {
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--amber-border);
+    background: var(--amber-soft);
+    color: var(--ink-secondary);
+    font-size: 13.5px;
+    line-height: 1.68;
+  }
+
+  .stealth-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--amber);
+  }
+
+  .stealth-text strong {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    padding: 26px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .project-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .project-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .project-period {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .status-badge.is-stealth {
+    border-color: var(--amber-border);
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .project-card h3 {
+    margin-top: 14px;
+    font-family: var(--font-serif);
+    font-size: 21.5px;
+    font-weight: 550;
+    line-height: 1.34;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .project-role {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .project-summary {
+    margin-top: 12px;
+    font-size: 14.5px;
+    line-height: 1.78;
+    color: var(--body);
+    text-wrap: pretty;
+  }
+
+  .project-highlights {
+    margin-top: 14px;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .project-highlights li::marker {
+    color: var(--accent);
+  }
+
+  .project-bottom {
+    margin-top: auto;
+    padding-top: 18px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .availability-note {
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .availability-note svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--amber);
+  }
+
+  .project-links {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .project-links a {
+    color: var(--accent);
+  }
+
+  .project-links a:hover {
+    text-decoration: underline;
+  }
+
+  /* Publications List */
+  .pub-list {
+    display: grid;
+    gap: 18px;
+  }
+
+  .pub-item {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px 24px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .pub-year {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .pub-content h3 {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .pub-authors {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--body);
+  }
+
+  .pub-venue {
+    margin-top: 4px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .pub-links {
+    margin-top: 10px;
+    display: flex;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

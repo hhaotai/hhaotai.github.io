@@ -1,0 +1,246 @@
+---
+import { Image } from 'astro:assets';
+import { researchInterests, ui } from '../data/site';
+import type { Locale } from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+
+<section class="content-section" id="interests" aria-labelledby="interests-heading">
+  <div class="container">
+    <header class="section-head">
+      <div class="section-head-copy">
+        <span class="eyebrow-mono">{t.sections.interestsEyebrow}</span>
+        <h2 class="section-title" id="interests-heading">{t.sections.interestsTitle}</h2>
+        <p class="section-subtitle">{t.sections.interestsSubtitle}</p>
+      </div>
+    </header>
+
+    <div class="interests-stack">
+      {
+        researchInterests.map((item) => (
+          <article class="interest-card">
+            <div class="interest-body">
+              <div class="interest-meta">
+                <span class="interest-num">{item.index}</span>
+                <span class="interest-divider" aria-hidden="true">/</span>
+                <span class="interest-tag">{item.tag[locale]}</span>
+              </div>
+
+              <h3>{item.title[locale]}</h3>
+              <p class="interest-summary">{item.summary[locale]}</p>
+
+              <div class="questions-box">
+                <p class="questions-label">{t.sections.keyQuestionsLabel}</p>
+                <ul class="questions-list">
+                  {item.questions[locale].map((q) => (
+                    <li>
+                      <span class="q-bullet" aria-hidden="true">→</span>
+                      <span>{q}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="keyword-row">
+                {item.keywords[locale].map((kw) => (
+                  <span class="tag-chip">{kw}</span>
+                ))}
+              </div>
+            </div>
+
+            <figure class="interest-media" aria-hidden="true">
+              <div class="media-inner">
+                <Image
+                  src={item.cover}
+                  alt=""
+                  width={880}
+                  widths={[440, 880]}
+                  sizes="(max-width: 820px) calc(100vw - 64px), 380px"
+                  format="webp"
+                  quality={88}
+                  loading="lazy"
+                  decoding="async"
+                  style={`object-position:${item.coverPosition}`}
+                />
+                <figcaption class="scene-badge">{item.sceneCaption[locale]}</figcaption>
+              </div>
+            </figure>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .interests-stack {
+    display: grid;
+    gap: 22px;
+  }
+
+  .interest-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(260px, 0.88fr);
+    gap: 24px;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .interest-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .interest-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .interest-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .interest-num {
+    color: var(--accent);
+  }
+
+  .interest-card h3 {
+    margin-top: 10px;
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 2.5vw, 26px);
+    font-weight: 550;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .interest-summary {
+    margin-top: 12px;
+    color: var(--body);
+    font-size: 15px;
+    line-height: 1.8;
+    text-wrap: pretty;
+  }
+
+  .questions-box {
+    margin-top: 18px;
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg-subtle);
+  }
+
+  .questions-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .questions-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 8px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .questions-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: var(--ink-secondary);
+  }
+
+  .q-bullet {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .keyword-row {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .interest-media {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .media-inner {
+    position: relative;
+    width: 100%;
+    min-height: 240px;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-subtle);
+  }
+
+  .media-inner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .interest-card:hover .media-inner img {
+    transform: scale(1.04);
+  }
+
+  .scene-badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.92);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+  }
+
+  @media (max-width: 820px) {
+    .interest-card {
+      grid-template-columns: 1fr;
+      padding: 22px;
+    }
+    .interest-media {
+      order: -1;
+    }
+    .media-inner {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>

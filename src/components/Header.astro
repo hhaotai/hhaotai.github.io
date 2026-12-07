@@ -1,0 +1,385 @@
+---
+import {
+  education,
+  ongoingProjects,
+  profile,
+  publications,
+  researchInterests,
+  ui,
+} from '../data/site';
+import { localePrefix, withBase, type Locale } from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+  switchHref: string;
+}
+
+const { locale, switchHref } = Astro.props;
+const t = ui[locale];
+const prefix = localePrefix(locale);
+const homeHref = withBase(prefix || '/');
+const notesHref = withBase(`${prefix}/notes/`);
+
+const pathname = Astro.url.pathname;
+const isHome = pathname === '/' || pathname === '/zh' || pathname === '/zh/';
+const isNotesSection = pathname.includes('/notes');
+
+const navItems = [
+  {
+    label: t.nav.about,
+    href: isHome ? '#about' : `${homeHref}#about`,
+    sectionId: 'about',
+    active: false,
+  },
+  ...(researchInterests.length > 0
+    ? [
+        {
+          label: t.nav.interests,
+          href: isHome ? '#interests' : `${homeHref}#interests`,
+          sectionId: 'interests',
+          active: false,
+        },
+      ]
+    : []),
+  ...(ongoingProjects.length > 0
+    ? [
+        {
+          label: t.nav.research,
+          href: isHome ? '#research' : `${homeHref}#research`,
+          sectionId: 'research',
+          active: false,
+        },
+      ]
+    : []),
+  ...(publications.length > 0
+    ? [
+        {
+          label: t.nav.publications,
+          href: isHome ? '#publications' : `${homeHref}#publications`,
+          sectionId: 'publications',
+          active: false,
+        },
+      ]
+    : []),
+  ...(education.length > 0
+    ? [
+        {
+          label: t.nav.education,
+          href: isHome ? '#education' : `${homeHref}#education`,
+          sectionId: 'education',
+          active: false,
+        },
+      ]
+    : []),
+  {
+    label: t.nav.notes,
+    href: notesHref,
+    sectionId: '',
+    active: isNotesSection,
+  },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={isHome ? '#top' : homeHref} aria-label={`${profile.name[locale]} — Home`}>
+      <span class="brand-monogram">{profile.initials}<span class="brand-dot" aria-hidden="true">.</span></span>
+      <span class="brand-name">{profile.name[locale]}</span>
+    </a>
+
+    <div class="header-right">
+      <nav class="primary-nav" aria-label="Primary">
+        {
+          navItems.map((item) => (
+            <a
+              href={item.href}
+              data-nav-section={item.sectionId || undefined}
+              class:list={['nav-link', { 'is-active': item.active }]}
+              aria-current={item.active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="header-controls">
+        <a
+          class="lang-switch"
+          href={switchHref}
+          aria-label={t.actions.switchLangLabel}
+          title={t.actions.switchLangLabel}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <span>{t.actions.switchLang}</span>
+        </a>
+
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label={t.actions.themeToDark}
+          title={t.actions.themeToDark}
+        >
+          <svg class="moon-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 13.2A8.5 8.5 0 0 1 10.8 3a8.5 8.5 0 1 0 10 10.2Z" />
+          </svg>
+          <svg class="sun-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+{
+  isHome && (
+    <script is:inline>
+      (() => {
+        const navLinks = Array.from(document.querySelectorAll('.nav-link[data-nav-section]'));
+        if (!navLinks.length || !('IntersectionObserver' in window)) return;
+
+        const sections = navLinks
+          .map((link) => {
+            const id = link.getAttribute('data-nav-section');
+            return id ? document.getElementById(id) : null;
+          })
+          .filter(Boolean);
+
+        const setActive = (id) => {
+          navLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.getAttribute('data-nav-section') === id);
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+            if (visible[0]?.target?.id) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: '-18% 0px -65% 0px', threshold: [0, 0.25, 0.6] },
+        );
+
+        sections.forEach((sec) => observer.observe(sec));
+      })();
+    </script>
+  )
+}
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header-bg);
+    backdrop-filter: blur(14px) saturate(1.25);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    border-bottom: 1px solid transparent;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--line);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .header-inner {
+    min-height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 40px;
+    flex-shrink: 0;
+  }
+
+  .brand-monogram {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+
+  .brand-dot {
+    color: var(--accent);
+  }
+
+  .brand-name {
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+    transition: color 160ms ease;
+  }
+
+  .brand:hover .brand-name {
+    color: var(--ink);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+    background: var(--bg-subtle);
+  }
+
+  .nav-link.is-active {
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+
+  .lang-switch:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .theme-toggle {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--body);
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .sun-icon {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .moon-icon {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .sun-icon {
+    display: block;
+  }
+
+  @media (max-width: 860px) {
+    .brand-name {
+      display: none;
+    }
+    .header-right {
+      gap: 10px;
+    }
+    .nav-link {
+      padding: 0 8px;
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .header-inner {
+      min-height: 64px;
+      gap: 8px;
+    }
+    .primary-nav {
+      gap: 2px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      scrollbar-width: none;
+    }
+    .primary-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .nav-link {
+      padding: 0 7px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .header-controls {
+      padding-left: 8px;
+      gap: 6px;
+    }
+    .lang-switch {
+      padding: 0 8px;
+      height: 32px;
+      font-size: 11px;
+    }
+    .lang-switch svg {
+      display: none;
+    }
+    .theme-toggle {
+      width: 32px;
+      height: 32px;
+    }
+  }
+</style>

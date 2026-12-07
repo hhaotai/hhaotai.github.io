@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import NoteArticlePage from '../../components/NoteArticlePage.astro';
+
+export async function getStaticPaths() {
+  const allNotes = await getCollection('notes', (e) => !e.data.draft);
+  const enNotes = allNotes.filter((e) => e.data.lang === 'en');
+  const zhSlugs = new Set(
+    allNotes.filter((e) => e.data.lang === 'zh').map((e) => e.data.slugKey),
+  );
+
+  return enNotes.map((entry) => ({
+    params: { slug: entry.data.slugKey },
+    props: {
+      entry,
+      hasTranslatedCounterpart: zhSlugs.has(entry.data.slugKey),
+    },
+  }));
+}
+
+const { entry, hasTranslatedCounterpart } = Astro.props;
+---
+
+<NoteArticlePage
+  entry={entry}
+  locale="en"
+  hasTranslatedCounterpart={hasTranslatedCounterpart}
+/>

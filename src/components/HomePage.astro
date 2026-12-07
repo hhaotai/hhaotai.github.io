@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './Hero.astro';
+import ResearchInterests from './ResearchInterests.astro';
+import OngoingResearch from './OngoingResearch.astro';
+import EducationTimeline from './EducationTimeline.astro';
+import NotesPreview from './NotesPreview.astro';
+import type { Locale } from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale}>
+  <Hero locale={locale} />
+  <ResearchInterests locale={locale} />
+  <OngoingResearch locale={locale} />
+  <EducationTimeline locale={locale} />
+  <NotesPreview locale={locale} />
+</BaseLayout>

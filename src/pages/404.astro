@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/i18n';
+---
+
+<BaseLayout locale="en" title="404 · Page Not Found">
+  <section class="not-found">
+    <div class="container not-found-inner">
+      <p class="eyebrow-mono">404 / NOT FOUND</p>
+      <h1>This page has drifted out of context.</h1>
+      <p class="desc">
+        The note or section you were looking for may have moved or does not exist yet.
+        <br />
+        你访问的页面不存在或已被移动。
+      </p>
+      <div class="actions">
+        <a class="home-btn" href={withBase('/')}>Return to English Home →</a>
+        <a class="home-btn secondary" href={withBase('/zh/')}>返回中文主页 →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: 96px 0;
+  }
+
+  .not-found-inner {
+    max-width: 600px;
+  }
+
+  h1 {
+    margin-top: 12px;
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 4.5vw, 44px);
+    font-weight: 550;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .desc {
+    margin-top: 14px;
+    color: var(--body);
+    font-size: 15.5px;
+    line-height: 1.8;
+  }
+
+  .actions {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .home-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .home-btn.secondary {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-secondary);
+  }
+
+  .home-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>

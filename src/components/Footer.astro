@@ -1,0 +1,110 @@
+---
+import { profile, ui } from '../data/site';
+import { withBase, type Locale } from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const year = new Date().getFullYear();
+const rssHref = withBase(locale === 'zh' ? '/zh/rss.xml' : '/rss.xml');
+---
+
+<footer class="site-footer no-print">
+  <div class="container footer-inner">
+    <div class="footer-colophon">
+      <p class="footer-copy">
+        © {year} {profile.name[locale]}. <span class="footer-muted">{t.footer.rights}</span>
+      </p>
+      <p class="footer-sub">
+        <span>{t.footer.builtWith}</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <a
+          href="https://www.ghibli.jp/works/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ghibli-link"
+        >
+          {t.footer.ghibliCredit} ↗
+        </a>
+      </p>
+    </div>
+
+    <div class="footer-links">
+      {
+        profile.github && (
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">
+            GitHub ↗
+          </a>
+        )
+      }
+      <a href={rssHref}>{t.actions.rss}</a>
+      {profile.email && <a href={`mailto:${profile.email}`}>{t.footer.contactPrompt} ↗</a>}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 32px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-subtle);
+  }
+
+  .footer-inner {
+    padding: 34px 0 42px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .footer-copy {
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .footer-muted {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .footer-sub {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .ghibli-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .footer-links a {
+    color: var(--body);
+    transition: color 150ms ease;
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+</style>

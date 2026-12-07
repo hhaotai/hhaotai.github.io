@@ -1,0 +1,320 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ui } from '../data/site';
+import {
+  estimateReadingMinutes,
+  formatDate,
+  localePrefix,
+  withBase,
+  type Locale,
+} from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const prefix = localePrefix(locale);
+
+const notes = (
+  await getCollection('notes', (entry) => entry.data.lang === locale && !entry.data.draft)
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = Array.from(new Set(notes.map((n) => n.data.category)));
+const rssHref = withBase(locale === 'zh' ? '/zh/rss.xml' : '/rss.xml');
+const homeHref = withBase(prefix || '/');
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.notes.archiveTitle}
+  description={t.notes.archiveSubtitle}
+>
+  <section class="archive-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={homeHref}>{t.notes.backToHome}</a>
+        <span aria-hidden="true">/</span>
+        <span>{t.nav.notes}</span>
+      </nav>
+
+      <div class="archive-head">
+        <div>
+          <span class="eyebrow-mono">{t.notes.archiveEyebrow}</span>
+          <h1>{t.notes.archiveTitle}</h1>
+          <p class="archive-subtitle">{t.notes.archiveSubtitle}</p>
+        </div>
+
+        <a class="rss-pill no-print" href={rssHref}>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 11a9 9 0 0 1 9 9" />
+            <path d="M4 4a16 16 0 0 1 16 16" />
+            <circle cx="5" cy="19" r="1" />
+          </svg>
+          <span>{t.actions.rss}</span>
+        </a>
+      </div>
+
+      {
+        categories.length > 1 && (
+          <div class="filter-bar no-print" role="toolbar" aria-label="Category filter">
+            <button class="filter-chip is-active" type="button" data-filter-cat="all">
+              {t.notes.allCategories}
+            </button>
+            {categories.map((cat) => (
+              <button class="filter-chip" type="button" data-filter-cat={cat}>
+                {cat}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="archive-list-section">
+    <div class="container">
+      {
+        notes.length > 0 ? (
+          <div class="archive-list" id="notes-archive-list">
+            {notes.map((note) => {
+              const href = withBase(`${prefix}/notes/${note.data.slugKey}/`);
+              const mins = estimateReadingMinutes(note.body || '');
+              return (
+                <article class="archive-item" data-note-cat={note.data.category}>
+                  <a class="archive-link" href={href}>
+                    <div class="archive-meta">
+                      <time datetime={note.data.pubDate.toISOString().slice(0, 10)}>
+                        {formatDate(note.data.pubDate, locale)}
+                      </time>
+                      <span class="meta-dot" aria-hidden="true">·</span>
+                      <span class="meta-cat">{note.data.category}</span>
+                      <span class="meta-dot" aria-hidden="true">·</span>
+                      <span>
+                        {mins} {t.notes.minRead}
+                      </span>
+                    </div>
+
+                    <h2>{note.data.title}</h2>
+                    <p class="archive-desc">{note.data.description}</p>
+
+                    <div class="archive-tags">
+                      {note.data.tags.map((tag) => (
+                        <span class="tag-chip">{tag}</span>
+                      ))}
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p class="empty-msg">{t.sections.emptyNotes}</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll('[data-filter-cat]'));
+    const items = Array.from(document.querySelectorAll('[data-note-cat]'));
+    if (!buttons.length || !items.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-filter-cat') || 'all';
+        buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+        items.forEach((item) => {
+          const match = target === 'all' || item.getAttribute('data-note-cat') === target;
+          item.toggleAttribute('hidden', !match);
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .archive-hero {
+    padding: 44px 0 36px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .archive-head {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 32px;
+  }
+
+  h1 {
+    margin-top: 8px;
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 4.2vw, 44px);
+    font-weight: 550;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .archive-subtitle {
+    margin-top: 12px;
+    max-width: 650px;
+    color: var(--body);
+    font-size: 15.5px;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .rss-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+
+  .rss-pill:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .filter-bar {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .filter-chip:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .filter-chip.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .archive-list-section {
+    padding: 44px 0 36px;
+  }
+
+  .archive-list {
+    display: grid;
+    gap: 18px;
+  }
+
+  .archive-link {
+    display: block;
+    padding: 26px 30px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .archive-link:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .archive-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .meta-cat {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .archive-link h2 {
+    margin-top: 10px;
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 2.6vw, 26px);
+    font-weight: 550;
+    line-height: 1.32;
+    color: var(--ink);
+    transition: color 160ms ease;
+  }
+
+  .archive-link:hover h2 {
+    color: var(--accent);
+  }
+
+  .archive-desc {
+    margin-top: 10px;
+    max-width: 760px;
+    font-size: 15px;
+    line-height: 1.78;
+    color: var(--body);
+    text-wrap: pretty;
+  }
+
+  .archive-tags {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+</style>

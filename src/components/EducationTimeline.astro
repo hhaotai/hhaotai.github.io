@@ -1,0 +1,191 @@
+---
+import { education, ui } from '../data/site';
+import type { Locale } from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+
+{
+  education.length > 0 && (
+    <section class="content-section" id="education" aria-labelledby="education-heading">
+      <div class="container">
+        <header class="section-head">
+          <div class="section-head-copy">
+            <span class="eyebrow-mono">{t.sections.educationEyebrow}</span>
+            <h2 class="section-title" id="education-heading">{t.sections.educationTitle}</h2>
+            <p class="section-subtitle">{t.sections.educationSubtitle}</p>
+          </div>
+        </header>
+
+        <div class="edu-timeline">
+          {education.map((item) => (
+            <article class:list={['edu-entry', { 'is-current': item.current }]}>
+              <div class="edu-marker" aria-hidden="true">
+                <span class="edu-node" />
+                <span class="edu-line" />
+              </div>
+
+              <div class="edu-card">
+                <div class="edu-header">
+                  <div>
+                    <h3>{item.institution[locale]}</h3>
+                    <p class="edu-degree">
+                      <span>{item.degree[locale]}</span>
+                      <span class="sep" aria-hidden="true">·</span>
+                      <span class="edu-dept">{item.department[locale]}</span>
+                    </p>
+                  </div>
+                  <div class="edu-meta">
+                    <span class="edu-period">{item.period[locale]}</span>
+                    <span class="edu-loc">{item.location[locale]}</span>
+                  </div>
+                </div>
+
+                {item.notes && <p class="edu-notes">{item.notes[locale]}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .edu-timeline {
+    display: grid;
+    gap: 0;
+  }
+
+  .edu-entry {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .edu-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 26px;
+  }
+
+  .edu-node {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .edu-entry.is-current .edu-node {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .edu-line {
+    width: 1px;
+    flex: 1;
+    margin-top: 8px;
+    background: var(--line-strong);
+  }
+
+  .edu-entry:last-child .edu-line {
+    display: none;
+  }
+
+  .edu-card {
+    margin-bottom: 18px;
+    padding: 22px 26px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .edu-entry:last-child .edu-card {
+    margin-bottom: 0;
+  }
+
+  .edu-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  .edu-card h3 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .edu-degree {
+    margin-top: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+
+  .edu-dept,
+  .sep {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .edu-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .edu-period {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .edu-entry:not(.is-current) .edu-period {
+    color: var(--muted);
+  }
+
+  .edu-loc {
+    font-size: 12px;
+    color: var(--faint);
+  }
+
+  .edu-notes {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 13.5px;
+    color: var(--body);
+  }
+
+  @media (max-width: 640px) {
+    .edu-entry {
+      grid-template-columns: 20px minmax(0, 1fr);
+      gap: 12px;
+    }
+    .edu-card {
+      padding: 18px 20px;
+    }
+    .edu-meta {
+      align-items: flex-start;
+    }
+  }
+</style>
