@@ -6,7 +6,8 @@ lang: "zh"
 slugKey: "beyond-binary-pass-rates"
 category: "泛化评测与可靠性"
 tags: ["评测方法", "系统可靠性", "运行时规约"]
-featured: true
+featured: false
+draft: true
 ---
 
 当前主流的智能体基准评测大多以最终任务完成率（`Pass@1` 或 Resolved Rate）作为核心指标。尽管二元指标便于榜单排名，但它将多步交互轨迹 $\tau = (s_0, a_0, s_1, \dots, s_T)$ 视为黑盒——既无法区分“严格遵循规约的稳健执行”与“侥幸撞过测试用例的脆弱捷径”，也难以定位长程失败的真正源头。

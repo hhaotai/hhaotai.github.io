@@ -90,7 +90,7 @@ export const profile = {
   initials: 'HH',
   email: '51295902036@stu.ecnu.edu.cn',
   github: 'https://github.com/hhaotai',
-  // 将简历 PDF 放入 public/cv.pdf 后，将此处设为 'cv.pdf' 即可自动显示简历按钮
+  // 注意：ACL/ICML 双盲审稿期间，请勿将含论文具体题目与未公开细节的求职简历挂到公网
   cv: '',
   scholar: '',
   orcid: '',
@@ -111,20 +111,20 @@ export const profile = {
     zh: '华东师范大学 · 上海',
   } satisfies LocalizedText,
   statusBadge: {
-    en: 'Researching Agent Learning, Memory & Reliability',
-    zh: '关注智能体经验学习、记忆机制与系统可靠性',
+    en: 'Researching Semi-Supervised LLMs & Continual Self-Evolution',
+    zh: '关注大模型半监督学习与自我持续进化',
   } satisfies LocalizedText,
   lead: {
-    en: 'Exploring how AI agents distill durable experience from interaction—and what makes autonomous decisions genuinely dependable.',
-    zh: '探索智能体如何从交互经验中提炼可迁移的知识，以及什么让自主系统的决策真正可靠。',
+    en: 'Exploring how large language models learn reliably from unlabeled data—and evolve continuously through experience and feedback.',
+    zh: '探索大语言模型如何从海量无标注数据中稳健学习，以及如何在持续交互与反馈中实现可靠的自我进化。',
   } satisfies LocalizedText,
   bio: {
-    en: 'I am pursuing Software Engineering at East China Normal University (ECNU), following my undergraduate studies in Computer Science and Technology at Huaqiao University. My research centers on LLM-based agents: how they consolidate episodic experience into structured memory, recognize and recover from execution failures, and generalize reliably to unfamiliar environments.',
-    zh: '目前就读于华东师范大学软件工程专业（本科毕业于华侨大学计算机科学与技术专业）。我主要关注大语言模型智能体（LLM Agents）：探索智能体如何在长程交互中沉淀与更新经验记忆、识别并纠正自身决策偏差，并在陌生任务与真实软件工程约束下保持可验证的可靠性。',
+    en: 'I am pursuing Software Engineering at East China Normal University (ECNU), following my undergraduate degree in Computer Science and Technology at Huaqiao University. My current research centers on semi-supervised learning for large language models and continual self-evolution mechanisms—studying how models and agents can improve beyond static supervision without collapsing, forgetting, or losing reliability.',
+    zh: '目前就读于华东师范大学软件工程专业（本科毕业于华侨大学计算机科学与技术专业）。我当前的研究聚焦于大语言模型的半监督学习与自我持续进化机制——探索模型与智能体如何突破静态人工标注上限，在抑制噪声放大、灾难性遗忘与分布坍缩的前提下实现稳健的持续能力演进。',
   } satisfies LocalizedText,
   collaborationNote: {
-    en: 'Open to academic discussions on agent memory, evaluation, and reliable AI systems.',
-    zh: '欢迎围绕智能体记忆、泛化评测与可靠 AI 系统展开学术交流与讨论。',
+    en: 'Open to academic discussions and algorithm internship opportunities in LLM post-training, semi-supervised learning, and self-evolving agents.',
+    zh: '欢迎围绕大模型后训练、半监督学习与自我进化智能体展开学术交流，也期待相关方向的算法实习机会。',
   } satisfies LocalizedText,
 
   heroVisual: {
@@ -139,8 +139,12 @@ export const profile = {
       zh: '当前研究重心',
     } satisfies LocalizedText,
     cardPillars: {
-      en: ['Episodic Memory & Forgetting', 'Cross-Task Generalization', 'Traceable Agent Execution'],
-      zh: ['经验记忆与选择性遗忘', '跨任务泛化能力诊断', '可追溯的可靠执行机制'],
+      en: [
+        'Semi-Supervised Learning for LLMs',
+        'Continual Self-Evolution',
+        'Reliable Generalization & Evaluation',
+      ],
+      zh: ['大语言模型半监督学习', '模型与智能体的自我持续进化', '可验证泛化与可靠系统评估'],
     },
   },
 };
@@ -162,69 +166,33 @@ export const socialLinks: SocialLink[] = [
 
 export const researchInterests: ResearchInterest[] = [
   {
-    id: 'memory',
+    id: 'semi-supervised-llm',
     index: '01',
     tag: {
-      en: 'EXPERIENCE & MEMORY',
-      zh: '经验学习与记忆演进',
+      en: 'LABEL-EFFICIENT LEARNING',
+      zh: '低标注高效学习',
     },
     title: {
-      en: 'Agent Learning & Memory',
-      zh: '智能体学习与记忆机制',
+      en: 'Semi-Supervised Learning for LLMs',
+      zh: '大语言模型半监督学习',
     },
     summary: {
-      en: 'What should an agent retain after finishing a trajectory? Naive experience replay often accumulates noisy, environment-bound traces that hurt downstream reasoning. I study how agents abstract reusable skills, revise mistaken priors, and practice selective forgetting.',
-      zh: '智能体在完成一次交互后究竟应当记住什么？直接堆叠原始历史轨迹往往会引入环境噪声与过时先验。我关注智能体如何从成败经验中提炼可复用的结构化策略、修正错误认知，并在恰当的时候主动遗忘。',
+      en: 'High-quality human annotations are expensive and quickly saturate on specialized tasks. I study how LLMs can harness abundant unlabeled data safely—filtering noisy self-generated supervision, calibrating model confidence, and preventing confirmation bias across training rounds.',
+      zh: '高质量人工标注成本高昂且在复杂任务上极易触及天花板。我关注大语言模型如何安全高效地利用海量无标注数据：如何辨别与筛选高质量伪监督信号、校准模型置信度，并防止多轮自训练中的确认偏误与误差放大。',
     },
     questions: {
       en: [
-        'How can episodic trajectories be distilled into compact, transferable procedural knowledge?',
-        'When does retrieved past experience mislead an agent under subtle constraint shifts?',
+        'How can we separate genuinely informative unlabeled samples from high-confidence hallucinations?',
+        'What calibration or consistency signals prevent iterative self-training from amplifying early errors?',
       ],
       zh: [
-        '如何将冗长的情景交互轨迹提炼为紧凑、可跨任务迁移的程序性经验？',
-        '当任务约束发生细微偏移时，历史经验检索在什么条件下反而会误导当前推理？',
+        '在缺乏人工真值标签时，如何区分“高价值伪标签”与“高置信度幻觉”？',
+        '怎样的置信度校准或一致性约束，才能防止多轮半监督自训练放大早期偏差？',
       ],
     },
     keywords: {
-      en: ['Episodic Consolidation', 'Selective Forgetting', 'Self-Correction'],
-      zh: ['经验抽象与巩固', '选择性遗忘', '自我纠错'],
-    },
-    cover: memoryScene,
-    coverPosition: '50% 65%',
-    sceneCaption: {
-      en: 'Spirited Away · Sea Railway',
-      zh: '《千与千寻》海上列车',
-    },
-  },
-  {
-    id: 'evaluation',
-    index: '02',
-    tag: {
-      en: 'BENCHMARKING & ROBUSTNESS',
-      zh: '泛化评估与鲁棒诊断',
-    },
-    title: {
-      en: 'Evaluation & Generalization',
-      zh: '能力评估与跨任务泛化',
-    },
-    summary: {
-      en: 'How can we tell whether an agent has truly improved rather than overfit to benchmark templates? I investigate evaluation protocols that separate genuine reasoning gains from brittle heuristics across distribution shifts and unfamiliar tool environments.',
-      zh: '我们如何判断智能体是真正获得了能力提升，还是仅仅拟合了特定评测集的表层模式？我关注能够区分“真实泛化”与“脆弱启发式”的评测范式，剖析模型在陌生工具环境与分布偏移下的失效边界。',
-    },
-    questions: {
-      en: [
-        'Which capabilities survive tool-schema perturbations and multi-turn compositional variations?',
-        'How do we measure trajectory quality beyond binary end-state success rates?',
-      ],
-      zh: [
-        '在工具接口变化与多步组合扰动下，哪些推理能力能够真正保持稳健？',
-        '除了二元的最终成功率（Pass@1），如何细粒度刻画多步执行过程的质量？',
-      ],
-    },
-    keywords: {
-      en: ['Out-of-Distribution Eval', 'Trajectory Metrics', 'Failure Attribution'],
-      zh: ['分布外泛化评测', '轨迹级度量', '失效归因分析'],
+      en: ['Semi-Supervised Learning', 'Pseudo-Labeling', 'Confidence Calibration'],
+      zh: ['半监督学习', '伪标签筛选', '置信度校准'],
     },
     cover: evaluationScene,
     coverPosition: '62% 35%',
@@ -234,33 +202,69 @@ export const researchInterests: ResearchInterest[] = [
     },
   },
   {
-    id: 'reliability',
-    index: '03',
+    id: 'self-evolution',
+    index: '02',
     tag: {
-      en: 'SYSTEMS & VERIFIABILITY',
-      zh: '系统工程与可验证性',
+      en: 'CONTINUAL IMPROVEMENT',
+      zh: '闭环自主演进',
     },
     title: {
-      en: 'Reliable Agent Systems',
-      zh: '可靠的智能体系统工程',
+      en: 'Continual Self-Evolution',
+      zh: '模型与智能体的自我持续进化',
     },
     summary: {
-      en: 'Bridging Software Engineering discipline with autonomous agents: clear specification boundaries, traceable intermediate decisions, runtime invariant checks, and graceful recovery when external tools or model assumptions fail.',
-      zh: '将软件工程的严谨性引入自主智能体系统：关注清晰的任务规约边界、可追溯的中间决策链路、运行时不变量校验，以及当外部环境异常或模型假设失效时的安全回退与恢复机制。',
+      en: 'Static frozen models struggle in open-ended, shifting environments. I investigate closed-loop self-evolution across weights, episodic memory, and workflows—understanding how systems turn interaction feedback into durable capability gains without suffering model collapse or catastrophic forgetting.',
+      zh: '参数冻结的静态模型难以适应开放且动态变化的真实环境。我研究跨越参数更新、记忆沉淀与工作流优化的闭环自我持续进化范式——探索系统如何将环境反馈转化为稳健的能力跃升，同时规避模型坍缩、奖励黑客与灾难性遗忘。',
     },
     questions: {
       en: [
-        'How can software engineering contracts and runtime monitors bound silent cascading errors?',
-        'What abstractions make multi-step agent decisions auditable by human developers?',
+        'When does recursive self-improvement yield genuine generalization versus entropy collapse?',
+        'How should fast non-parametric memory updates coordinate with slower weight-level adaptation?',
       ],
       zh: [
-        '如何借助契约式规约与运行时监控拦截多步链路中的静默级联错误？',
-        '怎样的系统抽象能让复杂的智能体决策过程对人类开发者透明、可审计？',
+        '递归自我迭代在什么条件下能带来真实泛化跃升，又在什么边界上退化为分布坍缩？',
+        '快尺度的非参数记忆/策略演化与慢尺度的参数更新之间应如何协同？',
       ],
     },
     keywords: {
-      en: ['Decision Traceability', 'Runtime Verification', 'Fault Recovery'],
-      zh: ['决策可追溯性', '运行时校验', '容错与恢复'],
+      en: ['Self-Evolving Agents', 'Continual Learning', 'Verifiable Feedback'],
+      zh: ['自我持续进化', '持续学习', '可验证反馈'],
+    },
+    cover: memoryScene,
+    coverPosition: '50% 65%',
+    sceneCaption: {
+      en: 'Spirited Away · Sea Railway',
+      zh: '《千与千寻》海上列车',
+    },
+  },
+  {
+    id: 'reliable-systems',
+    index: '03',
+    tag: {
+      en: 'GENERALIZATION & RELIABILITY',
+      zh: '泛化评估与系统可靠性',
+    },
+    title: {
+      en: 'Reliable & Generalizable Agent Systems',
+      zh: '可靠与泛化的智能体系统',
+    },
+    summary: {
+      en: 'Improvement only counts if it holds under unfamiliar constraints. Grounded in software engineering discipline, I care about rigorous evaluation beyond binary end-state accuracy, traceable intermediate decisions, and practical safeguards against silent failure modes.',
+      zh: '只有在陌生约束与分布偏移下依然成立的提升，才是真正的进化。结合软件工程视角，我同样关注超越二元成功率的细粒度诊断评测、可追溯的决策链路以及针对隐式失效的运行时防护机制。',
+    },
+    questions: {
+      en: [
+        'How can we detect silent reward hacking or shortcut overfitting during iterative evolution?',
+        'What evaluation protocols faithfully measure long-horizon stability across task shifts?',
+      ],
+      zh: [
+        '如何在持续进化过程中及早发现隐蔽的奖励黑客（Reward Hacking）与捷径过拟合？',
+        '怎样的评测协议能忠实度量跨任务分布偏移下的长程稳定性？',
+      ],
+    },
+    keywords: {
+      en: ['Out-of-Distribution Eval', 'Failure Analysis', 'AI Software Engineering'],
+      zh: ['分布外泛化评测', '失效归因', 'AI 软件工程'],
     },
     cover: reliabilityScene,
     coverPosition: '58% 45%',
@@ -272,95 +276,95 @@ export const researchInterests: ResearchInterest[] = [
 ];
 
 /**
- * Ongoing Research Projects (Pre-submission / Stealth Mode)
- * =========================================================
- * Tailored for active research whose manuscripts are still in preparation
- * or under blind review. Once submitted to arXiv / accepted, add `links`
- * or move the entry into `publications` below.
+ * Ongoing Research Projects (Double-Blind Safe Pre-submission Summary)
+ * =====================================================================
+ * Only high-level problem areas are shown publicly to strictly comply with
+ * ACL / ICML double-blind anonymity policies. Populate `links` or move
+ * entries into `publications` once preprints/papers are officially public.
  */
 export const ongoingProjects: OngoingProject[] = [
   {
-    id: 'experience-memory-consolidation',
+    id: 'llm-semi-supervised-learning',
     period: {
       en: '2026 — Present',
       zh: '2026 — 至今',
     },
     status: {
-      en: 'Manuscript in Preparation · Pre-submission',
-      zh: '论文撰稿中 · 投稿筹备阶段',
+      en: 'Manuscript in Preparation · Targeting ACL',
+      zh: '论文撰稿中 · 拟投 ACL（匿名脱敏）',
     },
     stealth: true,
     title: {
-      en: 'Experience Consolidation & Contamination Control for Long-Horizon Agents',
-      zh: '面向长程交互智能体的经验记忆提炼与负迁移抑制研究',
+      en: 'Semi-Supervised Learning for Large Language Models',
+      zh: '大语言模型的半监督学习机制研究',
     },
     role: {
-      en: 'Ongoing Research Project · ECNU',
-      zh: '在研课题 · 华东师范大学',
+      en: 'Ongoing Research · ECNU',
+      zh: '在研科研课题 · 华东师范大学',
     },
     summary: {
-      en: 'Investigating a structured memory lifecycle for tool-using LLM agents that distills raw interaction trajectories into verifiable experience units while actively pruning misleading or environment-locked priors across task shifts.',
-      zh: '针对工具调用型大语言模型智能体在长周期任务中的“记忆污染”与“经验僵化”问题，研究结构化的经验提炼、置信度演化与选择性裁剪机制，提升跨任务经验复用的稳定性。',
+      en: 'Studying label-efficient training paradigms that unlock large-scale unlabeled corpora for LLMs while controlling pseudo-label noise, confirmation bias, and calibration drift across iterative training stages.',
+      zh: '围绕大模型在标注稀缺场景下的高效训练问题，探索如何从大规模无标注数据中提取高信噪比的监督信号，并在多轮迭代中有效控制伪标签噪声、确认偏误与校准漂移。',
     },
     highlights: {
       en: [
-        'Formulating criteria to separate transferable procedural insights from transient environment artifacts.',
-        'Evaluating memory-induced negative transfer under controlled task and tool perturbations.',
+        'Investigating principled supervision filtering and uncertainty-aware sample utilization under limited gold labels.',
+        'Analyzing stability and generalization behavior across diverse downstream NLP and reasoning tasks.',
       ],
       zh: [
-        '构建区分“可迁移程序性知识”与“瞬态环境偶然特征”的结构化记忆表征。',
-        '系统评估多轮交互积累下陈旧经验引发的负迁移现象及主动抑制策略。',
+        '探索有限真值标注条件下兼顾数据利用率与信号可靠性的无标注样本筛选与利用范式。',
+        '系统分析不同下游任务与分布条件下的训练稳定性及泛化收益边界。',
       ],
     },
     tags: {
-      en: ['Agent Memory', 'Negative Transfer', 'Long-Horizon Reasoning'],
-      zh: ['智能体记忆', '负迁移抑制', '长程规划'],
+      en: ['Semi-Supervised Learning', 'LLM Post-Training', 'Data Efficiency'],
+      zh: ['大模型半监督', '后训练数据高效', '伪标签校准'],
     },
     availabilityNote: {
-      en: 'Repository & experimental artifacts are currently private prior to manuscript submission.',
-      zh: '因相关论文尚未完成投稿，实验代码与评测数据暂未公开；投稿完成后将第一时间开源。',
+      en: 'Exact paper title, methodological details, and repository are withheld to preserve double-blind review anonymity.',
+      zh: '为严格遵守双盲审稿匿名政策，具体论文题目、方法细节与实验代码暂不对外公开，待正式投稿公开后补充。',
     },
   },
   {
-    id: 'traceable-agent-diagnostics',
+    id: 'continual-self-evolution',
     period: {
       en: '2026 — Present',
       zh: '2026 — 至今',
     },
     status: {
-      en: 'Active Exploration · Internal Prototype',
-      zh: '原型构建与实验验证中',
+      en: 'Manuscript in Preparation · Targeting ICML',
+      zh: '论文撰稿中 · 拟投 ICML（匿名脱敏）',
     },
     stealth: true,
     title: {
-      en: 'Step-Level Failure Attribution & Contract Checking in Autonomous Workflows',
-      zh: '自主工作流中的步级失效归因与运行时规约检查框架',
+      en: 'Continual Self-Evolution for LLMs and Autonomous Agents',
+      zh: '大模型与智能体的自我持续进化机制研究',
     },
     role: {
-      en: 'Research Engineering Study',
-      zh: '研究与系统探索',
+      en: 'Ongoing Research · ECNU',
+      zh: '在研科研课题 · 华东师范大学',
     },
     summary: {
-      en: 'Designing lightweight execution contracts and trace analyzers to pinpoint where multi-step agent trajectories silently diverge from user intent—before errors compound into irreversible downstream actions.',
-      zh: '结合软件工程中的不变量思想与执行轨迹分析，定位多步智能体工作流中“表面执行成功但偏离真实意图”的隐蔽失效节点，探索低开销的运行时拦截与恢复机制。',
+      en: 'Investigating mechanisms that enable LLMs and agents to continuously improve over sequential experience while balancing plasticity and stability—preventing catastrophic forgetting, reward hacking, and distribution collapse.',
+      zh: '面向开放环境中的长期任务交互，研究支持大模型与智能体持续自我进化的闭环机制，重点攻克迭代过程中的稳定性–可塑性权衡、灾难性遗忘抑制与退化风险防控。',
     },
     highlights: {
       en: [
-        'Fine-grained taxonomy of silent tool-use and state-tracking failures in multi-turn workflows.',
-        'Lightweight pre/post-condition guards for auditable agent execution traces.',
+        'Examining long-horizon self-evolution dynamics and failure modes under imperfect feedback signals.',
+        'Designing disciplined update and retention strategies to sustain continual gains across tasks.',
       ],
       zh: [
-        '梳理多轮工具调用与状态追踪中的细粒度隐式失效分类体系。',
-        '设计面向智能体中间动作的轻量级前后置条件守卫与可审计日志结构。',
+        '深入刻画非完美反馈条件下长程自我迭代的演化动力学与典型退化现象。',
+        '探索面向多阶段持续演进的稳健更新与经验留存策略，保障跨任务持续增益。',
       ],
     },
     tags: {
-      en: ['Runtime Verification', 'Failure Taxonomy', 'Software Engineering for AI'],
-      zh: ['运行时验证', '失效归因', 'AI 软件工程'],
+      en: ['Continual Self-Evolution', 'Self-Improving Agents', 'Stability-Plasticity'],
+      zh: ['自我持续进化', '持续学习', '稳健演进机制'],
     },
     availabilityNote: {
-      en: 'Under active iteration; open-source diagnostic toolkit planned alongside future release.',
-      zh: '目前处于内部原型迭代阶段，后续计划随研究成果同步开放诊断工具包。',
+      en: 'Exact paper title, methodological details, and repository are withheld to preserve double-blind review anonymity.',
+      zh: '为严格遵守双盲审稿匿名政策，具体论文题目、方法细节与实验代码暂不对外公开，待正式投稿公开后补充。',
     },
   },
 ];
@@ -394,8 +398,8 @@ export const education: EducationItem[] = [
     },
     current: true,
     notes: {
-      en: 'Focus: LLM-based Autonomous Agents, Experience Learning, and Reliable AI Software Engineering.',
-      zh: '研究方向：大语言模型智能体、经验学习与记忆演进、可靠智能软件工程。',
+      en: 'Focus: Semi-Supervised Learning for LLMs, Continual Self-Evolution, and Reliable AI Systems.',
+      zh: '研究方向：大语言模型半监督学习、自我持续进化机制与可靠智能体系统。',
     },
   },
   {
@@ -432,7 +436,7 @@ export const ui = {
   en: {
     siteTitle: 'Haotai Huang · Academic Homepage',
     siteDescription:
-      'Haotai Huang — Software Engineering at East China Normal University (ECNU). Researching AI agent learning, episodic memory, evaluation, and reliable autonomous systems.',
+      'Haotai Huang — Software Engineering at East China Normal University (ECNU). Researching semi-supervised learning for LLMs, continual self-evolution, and reliable AI systems.',
     skipToContent: 'Skip to main content',
     nav: {
       about: 'About',
@@ -456,16 +460,16 @@ export const ui = {
     sections: {
       interestsEyebrow: '01 / RESEARCH AGENDA',
       interestsTitle: 'Research Interests',
-      interestsSubtitle: 'Core questions guiding my inquiry into learning and dependable AI agents.',
+      interestsSubtitle: 'Core questions guiding my inquiry into label-efficient learning and continual self-evolution.',
       keyQuestionsLabel: 'Guiding questions',
 
       projectsEyebrow: '02 / WORK IN PROGRESS',
       projectsTitle: 'Ongoing Research',
       projectsSubtitle:
-        'Active investigations currently in manuscript preparation. Detailed preprints and codebases remain private prior to formal submission.',
-      stealthNoticeTitle: 'Note on Pre-submission Work',
+        'Active research directions currently in manuscript preparation. Specific titles, method details, and repositories stay private prior to double-blind review.',
+      stealthNoticeTitle: 'Double-Blind Anonymity Notice',
       stealthNoticeBody:
-        'Because manuscripts are currently in preparation for peer review, repositories and full experimental details are temporarily withheld. Happy to connect via email for scholarly exchange.',
+        'To strictly respect ACL / ICML double-blind review policies, only high-level research themes are summarized here. Full preprints and codebases will be linked once publicly released; feel free to reach out via email for scholarly discussion.',
 
       publicationsEyebrow: '03 / PUBLICATIONS',
       publicationsTitle: 'Selected Publications',
@@ -477,15 +481,15 @@ export const ui = {
 
       notesEyebrow: '04 / RESEARCH NOTEBOOK',
       notesTitle: 'Notes & Essays',
-      notesSubtitle: 'Working notes on agent memory, evaluation methodology, and reading reflections.',
+      notesSubtitle: 'In-depth literature syntheses, conceptual frameworks, and critical reflections with references.',
       viewAllNotes: 'Browse all notes',
       emptyNotes: 'New reading notes and essays coming soon.',
     },
     notes: {
       archiveEyebrow: 'RESEARCH NOTEBOOK',
-      archiveTitle: 'Notes & Reading Reflections',
+      archiveTitle: 'Notes & Literature Reviews',
       archiveSubtitle:
-        'Structured thoughts, mathematical formulations, and reading notes on agent learning, memory systems, and reliable AI engineering.',
+        'Structured reading notes, formal formulations, and critical analyses on continual self-evolution, semi-supervised LLMs, and reliable agent systems.',
       allCategories: 'All topics',
       minRead: 'min read',
       publishedOn: 'Published',
@@ -510,7 +514,7 @@ export const ui = {
   zh: {
     siteTitle: 'Haotai Huang · 个人学术主页',
     siteDescription:
-      'Haotai Huang — 华东师范大学软件工程研究生。关注大语言模型智能体经验学习、记忆演进、泛化评测与可靠系统工程。',
+      'Haotai Huang — 华东师范大学软件工程研究生。关注大语言模型半监督学习、自我持续进化机制与可靠智能体系统。',
     skipToContent: '跳转至正文',
     nav: {
       about: '关于',
@@ -534,15 +538,15 @@ export const ui = {
     sections: {
       interestsEyebrow: '01 / RESEARCH AGENDA',
       interestsTitle: '研究兴趣',
-      interestsSubtitle: '围绕智能体“如何有效学习经验”与“如何保持决策可靠”所关心的核心问题。',
+      interestsSubtitle: '围绕大语言模型“高效半监督学习”与“稳健自我持续进化”所关注的核心科学问题。',
       keyQuestionsLabel: '关注的具体问题',
 
       projectsEyebrow: '02 / WORK IN PROGRESS',
-      projectsTitle: '在研课题与阶段工作',
-      projectsSubtitle: '目前正在推进的研究课题与系统探索；因论文处于撰稿与投稿筹备阶段，部分细节与仓库暂未公开。',
-      stealthNoticeTitle: '关于未投稿工作的说明',
+      projectsTitle: '在研课题',
+      projectsSubtitle: '当前正在推进的科研课题；为严格遵守双盲审稿匿名规范，公开主页仅做高层次方向概述。',
+      stealthNoticeTitle: '关于双盲审稿匿名期的说明',
       stealthNoticeBody:
-        '当前在研项目正处于实验整理与论文撰稿阶段（尚未正式投稿），因此完整方法细节与代码仓库暂不对外开放；非常欢迎感兴趣的老师与同学通过邮件交流探讨。',
+        '以下课题正处于论文撰稿与投稿筹备阶段（目标会议：ACL / ICML），遵循双盲评审匿名要求，暂不公开具体题目、核心方法缩写与代码仓库；待正式公开后将第一时间补全预印本与开源链接，欢迎通过邮件交流探讨。',
 
       publicationsEyebrow: '03 / PUBLICATIONS',
       publicationsTitle: '代表性论文',
@@ -553,15 +557,15 @@ export const ui = {
       educationSubtitle: '计算机科学与软件工程领域的学术训练经历。',
 
       notesEyebrow: '04 / RESEARCH NOTEBOOK',
-      notesTitle: '研究笔记与随笔',
-      notesSubtitle: '记录文献精读、形式化推导与智能体系统设计思考（支持 LaTeX 公式与代码高亮）。',
+      notesTitle: '研究笔记与文献综述',
+      notesSubtitle: '系统梳理领域脉络、方法优缺点剖析与经典文献笔记（支持 LaTeX 公式与参考文献索引）。',
       viewAllNotes: '查看全部笔记',
       emptyNotes: '研究笔记持续整理中。',
     },
     notes: {
       archiveEyebrow: 'RESEARCH NOTEBOOK',
       archiveTitle: '研究笔记与文献札记',
-      archiveSubtitle: '记录关于智能体记忆机制、泛化评测方法论与可靠系统工程的读书笔记与技术随笔。',
+      archiveSubtitle: '系统记录关于大模型自我持续进化、半监督学习与可靠智能体系统的深度思考、优势局限剖析及代表性文献整理。',
       allCategories: '全部主题',
       minRead: '分钟阅读',
       publishedOn: '发布于',

@@ -46,7 +46,7 @@ const archiveHref = withBase(`${localePrefix(locale)}/notes/`);
 
     {
       entries.length > 0 ? (
-        <div class="notes-grid">
+        <div class:list={['notes-grid', { 'is-single': entries.length === 1 }]}>
           {entries.map((note) => {
             const noteHref = withBase(`${localePrefix(locale)}/notes/${note.data.slugKey}/`);
             const mins = estimateReadingMinutes(note.body || '');
@@ -112,6 +112,10 @@ const archiveHref = withBase(`${localePrefix(locale)}/notes/`);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
+  }
+
+  .notes-grid.is-single {
+    grid-template-columns: 1fr;
   }
 
   .note-card {

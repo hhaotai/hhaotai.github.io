@@ -6,7 +6,8 @@ lang: "zh"
 slugKey: "selective-memory-in-agents"
 category: "智能体记忆"
 tags: ["经验记忆", "选择性遗忘", "LLM Agents"]
-featured: true
+featured: false
+draft: true
 ---
 
 在构建面向长周期任务的语言智能体（LLM Agents）时，一种直觉的设计是将每一次成功执行的轨迹原封不动地存入外部记忆库 $\mathcal{M}$。在推理阶段，给定当前状态观测 $s_t$，检索器 $\mathcal{R}_k(s_t, \mathcal{M}_t)$ 召回最相似的 $k$ 条历史经验并注入上下文：

@@ -6,7 +6,8 @@ lang: "en"
 slugKey: "beyond-binary-pass-rates"
 category: "Evaluation & Reliability"
 tags: ["Evaluation", "Reliability", "Runtime Contracts"]
-featured: true
+featured: false
+draft: true
 ---
 
 Standard agent benchmarks predominantly report binary task completion (`Pass@1` or resolved rate). While convenient for leaderboards, end-state scoring treats an agent trajectory $\tau = (s_0, a_0, s_1, \dots, s_T)$ as a black box—conflating clean, specification-compliant execution with brittle guesswork that happened to pass a unit test.

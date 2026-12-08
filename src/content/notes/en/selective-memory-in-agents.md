@@ -6,7 +6,8 @@ lang: "en"
 slugKey: "selective-memory-in-agents"
 category: "Agent Memory"
 tags: ["Episodic Memory", "Selective Forgetting", "LLM Agents"]
-featured: true
+featured: false
+draft: true
 ---
 
 When building language agents that operate across dozens of tasks, a natural instinct is to store every successful trajectory in a long-term memory bank $\mathcal{M}$. At inference time, given a new observation $s_t$, a retriever $\mathcal{R}(s_t, \mathcal{M})$ fetches the top-$k$ similar episodes and injects them into the context window:
