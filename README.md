@@ -6,13 +6,14 @@
 
 ```text
 src/
-├── assets/scenery/          # Studio Ghibli 官方剧照素材与版权记录 (SOURCES.md)
-├── components/              # 模块化 UI 组件（Hero、研究兴趣、在研课题、履历时间轴、笔记归档/阅读器）
+├── assets/                  # 日景、夜景原图及历史素材
+├── components/              # 模块化 UI 组件（首屏、研究方向、交互实验、开源项目、教育经历、笔记归档与阅读）
 ├── content/
 │   └── notes/               # Markdown 学术笔记（en/ 与 zh/ 双语对应，支持 LaTeX 与代码复制）
 ├── content.config.ts        # Astro 7 Content Layer 内容集合 Schema
 ├── data/
-│   └── site.ts              # 统一信息配置中心（个人资料、在研项目、论文、教育经历、双语词典）
+│   ├── debate.ts            # LabPilot 回放数据与汇总计算
+│   └── site.ts              # 统一信息配置中心（个人资料、开源项目、论文、教育经历、双语词典）
 ├── layouts/
 │   └── BaseLayout.astro     # 全局 SEO、hreflang、OpenGraph、Schema.org JSON-LD 与主题控制
 ├── pages/                   # 英文默认路由 (/、/notes/、/rss.xml) 与中文路由 (/zh/...)
@@ -32,10 +33,11 @@ src/
   - **头像**：将照片放入 `public/avatar.jpg`，设置 `profile.avatar = 'avatar.jpg'` 即可自动启用。
   - **简历 PDF**：将简历放入 `public/cv.pdf`，设置 `profile.cv = 'cv.pdf'` 即可在首页显示简历入口。
   - **Google Scholar / ORCID**：填写链接后自动渲染对应按钮；留空时自动隐藏。
-- **`ongoingProjects`（在研课题 / 未投稿项目）**：
-  - 当前内置了针对“论文撰稿/投稿筹备阶段（暂不公开仓库）”的状态标签（`stealth: true`）与礼貌说明提示。
-  - 待论文上传 arXiv 或开源代码后，只需在对应项目添加 `links: [{ label: { en: 'arXiv', zh: '预印本' }, href: '...' }]`，或将条目移入下方的 `publications` 数组。
-- **`publications` / `awards`**：数组为空时对应板块与导航栏链接自动隐藏；填入数据后自动激活。
+- **`researchInterests`** 每个方向的 `href` 控制标题和线稿的跳转位置。半监督偏好学习暂时指向 GitHub 仓库列表，项目公开后可以单独更新这条地址。多智能体学习与智能体记忆分别链接到 LabPilot 和 RepoPin。
+  - `diagram` 选择 [ResearchMark](src/components/ResearchMark.astro) 的线稿和 [ResearchFlow](src/components/ResearchFlow.astro) 的可展开案例。
+- **`openSourceProjects`** 维护公开项目的仓库地址和示例链接，`example.path` 相对于仓库主页。
+- **`recentUpdates`** 按日期倒序显示最近三条项目更新。每条包括 `date`、中英文 `text` 和 `href`，可以链接到对应提交的报告或案例。
+- **`publications`** 只填写已公开的论文或预印本。数组为空时，页面和导航自动隐藏该栏目。
 
 ### 2. 撰写支持公式与代码高亮的研究笔记（`src/content/notes/`）
 
@@ -59,11 +61,20 @@ $$
 $$
 ```
 
-当 `en/` 与 `zh/` 下存在相同 `slugKey` 的笔记时，文章阅读页顶部会自动生成一键切换中/英译文的入口。
+首页优先展示设有 `featured: true` 的笔记，其余按发布日期排序，最多显示三篇。标记为 `draft: true` 的文章不会展示。当 `en/` 与 `zh/` 下存在相同 `slugKey` 的笔记时，文章阅读页顶部会自动生成一键切换中/英译文的入口。
 
-## 场景图片说明
+## 主页插图与分享封面
 
-装饰配图取自吉卜力工作室（Studio Ghibli）官方静止画图库，仅作版面视觉点缀，不代表本人研究成果或项目截图。完整出处与官方说明见 [`src/assets/scenery/SOURCES.md`](src/assets/scenery/SOURCES.md)。
+- [Landscape.astro](src/components/Landscape.astro) 将 `src/assets/ridge-day.png` 和 `src/assets/ridge-night.png` 输出为两档 WebP，按主题和屏幕宽度选择。日夜底图与页尾的 `riverbank.png` 均由 ImageGen 生成，宽高比为 3∶1。
+- 首屏用 `--blur` 控制远景虚化程度，`.ledge` 的渐变蒙版让旅人和山脊保持清晰。[Footer.astro](src/components/Footer.astro) 用 `--distance` 控制江面远景，同一张图的第二层保留小舟和倒影。更换插图时应同步调整蒙版中心，保留左侧文字区域。
+- [Appearance.astro](src/components/Appearance.astro) 默认按上海时间切换日景和夜景，日景为 06:00–18:00。右上角的外观设置可以切换自动主题、背景虚化和山景动效，选择保存在当前浏览器。开启虚化和动效时，鼠标掠过或轻触画面可短暂看清局部。系统设置为减少动态效果时自动关闭动效。
+- [BaseLayout.astro](src/layouts/BaseLayout.astro) 使用 [个人分享封面](public/haotai-huang.jpg) 作为 Open Graph 和 Twitter 预览图。封面为 1200 × 630 像素，姓名和学校已经印在图中。导航印记与网站图标共用 [favicon.svg](public/favicon.svg)。
+
+## 研究区的交互实验
+
+[`AgentFramework.astro`](src/components/AgentFramework.astro) 展示 [LabPilot 讨论回放](https://github.com/hhaotai/LabPilot/blob/c41dd08d07b9d199054393d731eaa7fdb7406cc8/examples/rounds/REPORT.md) 的早停规则和分组结果。切换两种规则可比较答对场数和跳过的第三轮数。每行横条代表该组跳过第三轮的比例，最右列表示相对固定三轮的答对场数变化。图表与 [项目示例](src/components/ProjectExample.astro) 共用 [debate.ts](src/data/debate.ts) 中的数据。更新数据时也请核对图下的双语解读。
+
+研究方向中的偏好比较是自拟示例。讨论轨迹使用上述报告中 MMLU-Pro 第 10770 题的回放，原始数据来自 Xin Li、Mengbing Liu、Chau Yuen 的 [DebateLedger](https://huggingface.co/datasets/XINLI1997/DebateLedger)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），这里重新绘制了分组和逐题结果。日志引用示例来自 [RepoPin 的 pytest 案例](https://github.com/hhaotai/RepoPin/blob/ef9f07f4dd1c89ca94dd99d1bdca8343a86d011d/PLAN.md)。
 
 ## 本地开发与构建
 

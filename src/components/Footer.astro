@@ -1,110 +1,172 @@
 ---
+import { Image } from 'astro:assets';
+import Cranes from './Cranes.astro';
+import riverbank from '../assets/riverbank.png';
 import { profile, ui } from '../data/site';
 import { withBase, type Locale } from '../utils/i18n';
 
 interface Props {
   locale: Locale;
+  home: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, home } = Astro.props;
 const t = ui[locale];
 const year = new Date().getFullYear();
 const rssHref = withBase(locale === 'zh' ? '/zh/rss.xml' : '/rss.xml');
 ---
 
-<footer class="site-footer no-print">
-  <div class="container footer-inner">
-    <div class="footer-colophon">
-      <p class="footer-copy">
-        © {year} {profile.name[locale]}. <span class="footer-muted">{t.footer.rights}</span>
-      </p>
-      <p class="footer-sub">
-        <span>{t.footer.builtWith}</span>
-        <span class="dot" aria-hidden="true">·</span>
-        <a
-          href="https://www.ghibli.jp/works/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="ghibli-link"
-        >
-          {t.footer.ghibliCredit} ↗
-        </a>
-      </p>
+<footer class:list={['site-footer', 'no-print', { home }]}>
+  <div class="shore">
+    {home && (
+      <div class="river" data-scene aria-hidden="true">
+        {/* Map paper white to transparency so the sky runs continuously behind the ink. */}
+        <svg width="0" height="0" aria-hidden="true">
+          <filter id="river-ink" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="
+              0 0 0 0 .12
+              0 0 0 0 .13
+              0 0 0 0 .14
+              -.213 -.715 -.072 1 0" />
+          </filter>
+        </svg>
+        {['hills', 'boat'].map(plane => (
+          <Image src={riverbank} class={plane} alt="" widths={[960, 1536, riverbank.width]}
+            sizes="(max-width: 620px) 165vw, (max-width: 820px) 124vw, (max-width: 1920px) 100vw, 1920px"
+            loading="lazy" format="webp" quality={86} />
+        ))}
+        <Cranes returning />
+      </div>
+    )}
+    <div class="container contact">
+      <div>
+        <h2>{locale === 'zh' ? '联系我' : 'Get in touch'}</h2>
+        {profile.email && (
+          <div class="email-line">
+            <a id="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <button type="button" data-copy-email={profile.email} aria-label={t.actions.copyEmail} title={t.actions.copyEmail}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
-
-    <div class="footer-links">
-      {
-        profile.github && (
-          <a href={profile.github} target="_blank" rel="noopener noreferrer">
-            GitHub ↗
-          </a>
-        )
-      }
-      <a href={rssHref}>{t.actions.rss}</a>
-      {profile.email && <a href={`mailto:${profile.email}`}>{t.footer.contactPrompt} ↗</a>}
+  </div>
+  <div class="container">
+    <div class="footer-bottom">
+      <p>© {year} {profile.name[locale]}</p>
+      <div class="footer-links">
+        {profile.github && <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+        <a href={rssHref}>{t.actions.rss}</a>
+        <a href="#top" class="back" aria-label={locale === 'zh' ? '回到顶部' : 'Back to top'}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M12 22V2M3 11l9-9 9 9"/>
+          </svg>
+        </a>
+      </div>
     </div>
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    margin-top: 32px;
+  footer { background: var(--bg-subtle); }
+  .home .shore {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-items: center;
+    min-height: clamp(265px, 29vw, 550px);
+    background: linear-gradient(var(--bg) 2%, var(--sky) 68%, var(--bg-subtle));
+  }
+  .river {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    bottom: 0;
+    left: 50%;
+    width: min(100%, 1920px);
+    aspect-ratio: 3 / 1;
+    transform: translateX(-50%);
+    --pigment: url("#river-ink");
+    --distance: clamp(1px, .175vw, 3.2px);
+    --orb: #e0512f;
+    --glow: #ffbc7629;
+  }
+  :global(html[data-theme="dark"]) .river {
+    --pigment: url("#river-ink") invert(1) sepia(.18) hue-rotate(165deg);
+    --orb: #f2e6cd;
+    --glow: #c2deff26;
+  }
+  :global(html[data-focus="sharp"]) .river { --distance: 0px; }
+  .river::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    filter: blur(var(--distance));
+    background: radial-gradient(circle at 61% 36%, var(--orb) 4.2%, var(--glow) 4.32%, transparent 12%);
+  }
+  .river img {
+    width: 100%;
+    height: auto;
+    position: absolute;
+    inset: 0;
+  }
+  .hills {
+    filter: var(--pigment) blur(var(--distance));
+    mask-image: radial-gradient(ellipse 13% 26% at 71.5% 85%, transparent 22%, black);
+  }
+  .boat {
+    filter: var(--pigment);
+    mask-image: radial-gradient(ellipse 13% 26% at 71.5% 85%, black 22%, transparent);
+  }
+  :global(html[data-theme="dark"]) .river img { opacity: .7; }
+  @media (min-width: 1921px) {
+    .river { mask-image: linear-gradient(to right, transparent, black 8% 92%, transparent); }
+  }
+  @media (max-width: 820px) {
+    .home .shore { align-items: start; padding-bottom: 18vw; }
+    .river { width: 124%; left: 40%; }
+  }
+  @media (max-width: 620px) {
+    .home .shore { padding-bottom: 43vw; }
+    .river { width: 165%; left: 23%; }
+  }
+  .contact, .footer-bottom, .footer-links, .email-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .contact, .footer-bottom { justify-content: space-between; }
+  .contact { padding: clamp(36px, 4vw, 60px) 0; }
+  .home .contact { padding-top: 40px; }
+  h2 { font: italic 410 clamp(44px, 4vw, 64px)/1.1 var(--font-serif); letter-spacing: -.04em; }
+  :global(html[lang^='zh']) h2 { font-size: 34px; font-weight: 600; font-style: normal; letter-spacing: .03em; }
+  .email-line { margin-top: 9px; gap: 4px; }
+  #contact-email { font-size: clamp(14px, 1.4vw, 21px); font-weight: 520; overflow-wrap: anywhere; }
+  a, button { transition: color 160ms, background-color 160ms; }
+  a:hover, button:hover { color: var(--accent); }
+  button, .back { border-radius: 50%; display: grid; place-items: center; flex: none; }
+  button { width: 40px; height: 40px; border: 0; cursor: pointer; background: none; color: var(--muted); }
+  .back { width: 44px; height: 44px; background: var(--accent); color: var(--bg); }
+  .back svg { width: 20px; }
+  .back:hover { background: var(--ink); color: var(--bg); }
+  .footer-bottom {
+    flex-wrap: wrap;
+    padding: 16px 0;
     border-top: 1px solid var(--line);
-    background: var(--bg-subtle);
-  }
-
-  .footer-inner {
-    padding: 34px 0 42px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px 32px;
-    font-size: 13px;
+    font: 480 12px/1.6 var(--font-mono);
     color: var(--muted);
   }
-
-  .footer-copy {
-    color: var(--ink-secondary);
-    font-weight: 500;
-  }
-
-  .footer-muted {
-    color: var(--muted);
-    font-weight: 400;
-  }
-
-  .footer-sub {
-    margin-top: 6px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 8px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .ghibli-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-
-  .footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 18px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-  }
-
-  .footer-links a {
-    color: var(--body);
-    transition: color 150ms ease;
-  }
-
-  .footer-links a:hover {
-    color: var(--accent);
-    text-decoration: underline;
+  .footer-links { gap: 20px; }
+  @media (max-width: 480px) {
+    .back { width: 42px; height: 42px; }
+    .footer-bottom { gap: 12px 6px; }
+    .email-line { gap: 0; }
+    .footer-bottom { font-size: 11px; }
+    .footer-links { gap: 12px; }
   }
 </style>

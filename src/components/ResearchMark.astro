@@ -1,0 +1,57 @@
+---
+import type { ResearchInterest } from '../data/site';
+
+interface Props { kind: ResearchInterest['diagram'] }
+const { kind } = Astro.props;
+const seq = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+// A wireframe with two peaks, projected onto the same page as the other figures.
+function point(x: number, y: number) {
+  const height = 32 * Math.exp(-((x - 0.34) ** 2 * 29 + (y - 0.48) ** 2 * 12))
+    + 18 * Math.exp(-((x - 0.75) ** 2 * 61 + (y - 0.5) ** 2 * 16));
+  return `${(3 + 94 * x + 43 * y).toFixed(1)},${(39 + 20 * x - 19 * (y - 0.5) - height).toFixed(1)}`;
+}
+---
+
+<svg id={`mark-${kind}`} viewBox="0 0 144 80" width="144" height="80" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true">
+  {kind === 'preference' && (
+    <>
+      {seq(12).map(i => <polyline points={seq(35).map(j => point(j / 34, i / 11)).join(' ')} />)}
+      {seq(19).map(i => <polyline opacity=".72" points={seq(15).map(j => point(i / 18, j / 14)).join(' ')} />)}
+      <circle class="spot" cx="56" cy="13" r="5" />
+      <circle class="spot" cx="95" cy="35" r="3" />
+    </>
+  )}
+  {kind === 'team' && (
+    <g transform="translate(68 40)">
+      {[0, 120, 240].map((angle) => (
+        <g transform={`rotate(${angle})`}>
+          {seq(6).map(i => (
+            <ellipse cx={i * 1.8} rx={52 - i * 2.8} ry={14 - i * 1.45} transform={`rotate(${i * 4})`}/>
+          ))}
+          <circle class="spot" cx="52" cy="0" r="4.7"/>
+        </g>
+      ))}
+    </g>
+  )}
+  {kind === 'memory' && (
+    <>
+      {[0, 1, 2].map(i => (
+        <g transform={`translate(0 ${i * 17})`}>
+          <path d="M9 22 66 3l63 17-57 20Z" fill="var(--bg)" stroke-width="1.1"/>
+          {seq(15).map(j => (
+            <path d={`M${13 + j * 3.57} ${20.7 - j * 1.2}l62.7 17.8`} opacity=".64"/>
+          ))}
+        </g>
+      ))}
+      <path d="M32 29v35l66-23V12" stroke="var(--vermilion)" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <circle class="spot" cx="32" cy="64" r="4.5" />
+      <circle class="spot" cx="98" cy="12" r="4.5" />
+    </>
+  )}
+</svg>
+
+<style>
+  svg { overflow: visible; color: var(--ink); }
+  .spot { stroke: var(--bg); stroke-width: 1.2; fill: var(--vermilion); }
+</style>

@@ -1,6 +1,8 @@
 ---
-import { Image } from 'astro:assets';
-import { researchInterests, ui } from '../data/site';
+import ResearchMark from './ResearchMark.astro';
+import AgentFramework from './AgentFramework.astro';
+import ResearchFlow from './ResearchFlow.astro';
+import { profile, researchInterests, ui, openSourceProjects } from '../data/site';
 import type { Locale } from '../utils/i18n';
 
 interface Props {
@@ -9,238 +11,203 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = ui[locale];
+const hasReplay = openSourceProjects.some(project => project.diagram === 'debate');
+const examples = {
+  preference: locale === 'zh' ? '对比两个回答' : 'Compare two answers',
+  team: locale === 'zh' ? '回看一次讨论' : 'Trace a debate',
+  memory: locale === 'zh' ? '查看一次修复' : 'Inspect a bug fix',
+};
 ---
 
+{researchInterests.length > 0 && (
 <section class="content-section" id="interests" aria-labelledby="interests-heading">
   <div class="container">
     <header class="section-head">
       <div class="section-head-copy">
         <span class="eyebrow-mono">{t.sections.interestsEyebrow}</span>
         <h2 class="section-title" id="interests-heading">{t.sections.interestsTitle}</h2>
-        <p class="section-subtitle">{t.sections.interestsSubtitle}</p>
       </div>
+      {hasReplay && (
+        <a class="exploring no-print" href="#debate-trace">
+          <span>{locale === 'zh' ? '正在探索' : 'Currently exploring'}</span>
+          <em>{profile.question[locale]}</em>
+          <span aria-hidden="true">↓</span>
+        </a>
+      )}
     </header>
 
-    <div class="interests-stack">
-      {
-        researchInterests.map((item) => (
-          <article class="interest-card">
-            <div class="interest-body">
-              <div class="interest-meta">
-                <span class="interest-num">{item.index}</span>
-                <span class="interest-divider" aria-hidden="true">/</span>
-                <span class="interest-tag">{item.tag[locale]}</span>
-              </div>
-
-              <h3>{item.title[locale]}</h3>
-              <p class="interest-summary">{item.summary[locale]}</p>
-
-              <div class="questions-box">
-                <p class="questions-label">{t.sections.keyQuestionsLabel}</p>
-                <ul class="questions-list">
-                  {item.questions[locale].map((q) => (
-                    <li>
-                      <span class="q-bullet" aria-hidden="true">→</span>
-                      <span>{q}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div class="keyword-row">
-                {item.keywords[locale].map((kw) => (
-                  <span class="tag-chip">{kw}</span>
-                ))}
-              </div>
+    <div class="interests-grid">
+      {researchInterests.map((item) => (
+        <article>
+          <a class="topic" href={item.href} target="_blank" rel="noopener noreferrer">
+            <svg class="echo no-print" aria-hidden="true" viewBox="0 0 144 80" fill="none">
+              <use href={`#mark-${item.diagram}`} />
+            </svg>
+            <div class="illustration no-print">
+              <ResearchMark kind={item.diagram} />
+              <span class="outbound">
+                <span>{item.href.includes('?tab=') ? 'GitHub' : item.href.split('/').pop()}</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M4 20 20 4M4 4h16v16"/>
+                </svg>
+              </span>
             </div>
-
-            <figure class="interest-media" aria-hidden="true">
-              <div class="media-inner">
-                <Image
-                  src={item.cover}
-                  alt=""
-                  width={880}
-                  widths={[440, 880]}
-                  sizes="(max-width: 820px) calc(100vw - 64px), 380px"
-                  format="webp"
-                  quality={88}
-                  loading="lazy"
-                  decoding="async"
-                  style={`object-position:${item.coverPosition}`}
-                />
-                <figcaption class="scene-badge">{item.sceneCaption[locale]}</figcaption>
-              </div>
-            </figure>
-          </article>
-        ))
-      }
+            <h3>{item.title[locale]}</h3>
+          </a>
+          <p>{item.summary[locale]}</p>
+          <details class="no-print">
+            <summary>{examples[item.diagram]}</summary>
+            <ResearchFlow diagram={item.diagram} locale={locale} />
+            {item.diagram === 'team' && hasReplay && (
+              <a class="trace-link text-link" href="#debate-trace">
+                {locale === 'zh' ? '逐轮查看投票' : 'Replay the votes'} <span aria-hidden="true">↓</span>
+              </a>
+            )}
+          </details>
+        </article>
+      ))}
     </div>
   </div>
+  {hasReplay && <AgentFramework locale={locale} />}
 </section>
+)}
 
 <style>
-  .interests-stack {
-    display: grid;
-    gap: 22px;
-  }
-
-  .interest-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(260px, 0.88fr);
-    gap: 24px;
-    padding: 28px;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    transition: border-color 200ms ease, box-shadow 200ms ease;
-  }
-
-  .interest-card:hover {
-    border-color: var(--accent-border);
-    box-shadow: var(--shadow-md);
-  }
-
-  .interest-body {
-    min-width: 0;
+  #interests { border-top: 0; padding-bottom: 0; }
+  .exploring {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    color: var(--ink-secondary);
+    transition: color 180ms;
   }
-
-  .interest-meta {
+  .exploring span:first-child {
+    color: var(--muted);
+    font: 500 11px/1.5 var(--font-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .exploring em { font: italic 440 clamp(18px, 1.5vw, 22px)/1.35 var(--font-serif); }
+  :global(html[lang^="zh"]) .exploring em { font-style: normal; font-size: 17px; font-weight: 560; }
+  .exploring:hover, .exploring span:last-child, .trace-link span { color: var(--accent); }
+  .trace-link { padding-top: 12px; font-size: 13px; }
+  .interests-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(32px, 5.5vw, 94px);
+    margin-bottom: clamp(50px, 5.6vw, 90px);
+  }
+  article {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto auto;
+    align-content: start;
+  }
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 901px) {
+      article {
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+      }
+    }
+  }
+  article + article::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * clamp(16px, 2.75vw, 47px));
+    inset-block: 4px 12px;
+    border-left: 1px solid var(--line);
+  }
+  .topic { position: relative; isolation: isolate; }
+  .echo {
+    position: absolute;
+    top: -16px;
+    right: 0;
+    width: min(88%, 310px);
+    z-index: -1;
+    pointer-events: none;
+    color: var(--ink);
+    opacity: .105;
+    filter: blur(1.7px);
+    mask-image: radial-gradient(ellipse 55% 46% at 58% 49%, black 24%, transparent);
+  }
+  :global(html[data-focus="sharp"]) .echo { display: none; }
+  @media (hover: hover) {
+    .topic:is(:hover, :focus-visible) .echo { opacity: .19; }
+    :global(html[data-motion="on"]) .echo { transition: transform 1s ease, opacity .45s ease; }
+    :global(html[data-motion="on"]) .topic:hover .echo { transform: translate(-6px, -4px); }
+  }
+  .illustration {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 25px;
+  }
+  .illustration > :global(svg) { margin-left: -4px; width: 130px; height: auto; }
+  .outbound {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    gap: 6px;
     color: var(--muted);
+    font: 500 12px/1.5 var(--font-mono);
+    transition: transform 220ms ease;
+    margin-top: 5px;
   }
-
-  .interest-num {
-    color: var(--accent);
+  .topic:hover .outbound, .topic:focus-visible .outbound { color: var(--accent); transform: translate(3px, -3px); }
+  h3 {
+    font: 500 clamp(23px, 1.95vw, 29px)/1.15 var(--font-serif);
+    letter-spacing: -.027em;
+    transition: color 180ms ease;
+    text-wrap: balance;
   }
-
-  .interest-card h3 {
-    margin-top: 10px;
-    font-family: var(--font-serif);
-    font-size: clamp(22px, 2.5vw, 26px);
-    font-weight: 550;
-    line-height: 1.28;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-
-  .interest-summary {
-    margin-top: 12px;
+  :global(html[lang^='zh']) h3 { font-size: clamp(20px, 1.85vw, 26px); font-weight: 600; letter-spacing: .02em; }
+  .topic:hover h3 { color: var(--accent); }
+  p {
+    margin: 13px 0 18px;
     color: var(--body);
     font-size: 15px;
     line-height: 1.8;
     text-wrap: pretty;
   }
-
-  .questions-box {
-    margin-top: 18px;
-    padding: 13px 16px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--line);
-    background: var(--bg-subtle);
-  }
-
-  .questions-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+  details { align-self: start; }
+  summary {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .questions-list {
+    cursor: pointer;
+    min-height: 40px;
     list-style: none;
-    padding: 0;
-    margin-top: 8px;
-    display: grid;
-    gap: 6px;
   }
-
-  .questions-list li {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    font-size: 13.5px;
-    line-height: 1.62;
-    color: var(--ink-secondary);
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '+'; font: 400 20px/1 var(--font-mono); color: var(--accent); }
+  details[open] summary::before { content: '−'; }
+  summary:hover { color: var(--accent); }
+  @media (max-width: 1080px) {
+    .exploring { display: grid; grid-template-columns: auto auto; }
+    .exploring span:first-child { grid-column: 1 / -1; }
   }
-
-  .q-bullet {
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    flex-shrink: 0;
+  @media (max-width: 900px) {
+    .interests-grid { grid-template-columns: 1fr; gap: 22px; }
+    article { border-top: 1px solid var(--line); padding-top: 24px; }
+    article + article::before { display: none; }
+    .topic { display: flex; align-items: center; gap: 18px; padding-right: 88px; }
+    .echo { width: min(70%, 210px); height: 88px; top: 50%; margin-top: -44px; opacity: .085; }
+    .illustration { margin: 0; flex-shrink: 0; }
+    .illustration > :global(svg) { width: clamp(70px, 18vw, 98px); }
+    .outbound { position: absolute; top: 50%; transform: translateY(-50%); margin-top: 0; right: 0; }
+    .topic:is(:hover, :focus-visible) .outbound { transform: translate(2px, calc(-50% - 2px)); }
+    p { margin-bottom: 6px; }
   }
-
-  .keyword-row {
-    margin-top: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .interest-media {
-    display: flex;
-    align-items: stretch;
-  }
-
-  .media-inner {
-    position: relative;
-    width: 100%;
-    min-height: 240px;
-    overflow: hidden;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: var(--bg-subtle);
-  }
-
-  .media-inner img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .interest-card:hover .media-inner img {
-    transform: scale(1.04);
-  }
-
-  .scene-badge {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.62);
-    backdrop-filter: blur(8px);
-    color: rgba(255, 255, 255, 0.92);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.02em;
-  }
-
-  @media (max-width: 820px) {
-    .interest-card {
-      grid-template-columns: 1fr;
-      padding: 22px;
-    }
-    .interest-media {
-      order: -1;
-    }
-    .media-inner {
-      min-height: 0;
-      aspect-ratio: 16 / 9;
-    }
+  @media (max-width: 540px) {
+    .outbound span { display: none; }
+    .topic { padding-right: 25px; gap: 12px; }
+    .exploring { gap: 5px; padding-block: 3px; }
+    .exploring em { text-wrap: pretty; }
+    :global(html[lang^="zh"]) .exploring em { font-size: 16px; }
   }
 </style>

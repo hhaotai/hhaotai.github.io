@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/i18n';
 ---
 
-<BaseLayout locale="en" title="404 · Page Not Found">
+<BaseLayout locale="en" noindex title="404 · Page Not Found" altLocaleHref={withBase('/zh/')}>
   <section class="not-found">
     <div class="container not-found-inner">
       <p class="eyebrow-mono">404 / NOT FOUND</p>

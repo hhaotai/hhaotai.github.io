@@ -1,0 +1,75 @@
+---
+interface Props { returning?: boolean }
+const { returning = false } = Astro.props;
+const flock = [
+  { x: 1, y: 2, size: .8, phase: '-.72s' },
+  { x: 43, y: 18, size: .93, phase: '-.36s' },
+  { x: 91, y: 9, size: 1, phase: '0s' },
+];
+---
+
+<svg class:list={['cranes', { returning }]} viewBox="0 0 126 52" fill="currentColor" aria-hidden="true">
+  {flock.map(({ x, y, size, phase }) => (
+    <g transform={`translate(${x} ${y}) scale(${size})`} style={{ '--phase': phase }}>
+      <path d="M0 19l8-4-5-1 7-1C16 9 17 15 23 12q4-2 6 0l4 1-5 .3c-4-1-5 2-10 3-4 1-6 0-8-.2Z"/>
+      <path class="wing near" d="M13 14C15 8 23 5 30 0L27 5l2-1-4 5 2-1-4 4-6 3Z"/>
+      <path class="wing far" d="M15 14Q13 9 1 6L5 9H3l5 3H6l5 3Z"/>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .cranes {
+    position: absolute;
+    left: 54%;
+    top: 11%;
+    width: 5.3%;
+    opacity: 0;
+    overflow: visible;
+    color: #2c2822;
+  }
+  :global(html[data-theme="dark"]) .cranes { color: #f7eedd; mix-blend-mode: difference; }
+  .returning { left: 53%; top: 43%; width: 6.5%; opacity: .86; transform: scaleX(-1); }
+  .wing { transform-origin: 15px 14px; }
+  :global(html[data-motion="on"]) .cranes:not(.returning) {
+    animation: cross 36s linear infinite;
+  }
+  :global(html[data-motion="on"]) .returning {
+    animation: glide 34s ease-in-out infinite;
+  }
+  :global(html[data-motion="on"]) .wing {
+    animation: flap 2.4s ease-in-out var(--phase) infinite;
+  }
+  :global(html[data-motion="on"]) .far { animation-delay: calc(var(--phase) - .06s); }
+  .cranes, .wing { animation-play-state: var(--playing, paused) !important; }
+  @keyframes cross {
+    0% { opacity: 0; transform: translate(0, -28%); }
+    5% { opacity: .76; }
+    14% { transform: translate(228%, 62%); }
+    25% { opacity: .82; }
+    31%, 100% { opacity: 0; transform: translate(503%, -50%); }
+  }
+  @keyframes glide {
+    0%, 100% { opacity: 0; transform: translate(210%, -65%) scaleX(-1); }
+    15% { opacity: .85; }
+    50% { opacity: .87; transform: translate(-5%, 38%) scaleX(-1); }
+    78% { opacity: .82; }
+    95% { opacity: 0; transform: translate(-191%, -19%) scaleX(-1); }
+  }
+  @keyframes flap {
+    0%, 42%, 100% { transform: scaleY(.95); }
+    61% { transform: scaleY(-.65); }
+    80% { transform: scaleY(1.08); }
+  }
+</style>
+
+<script>
+  if ('IntersectionObserver' in window) {
+    const inView = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        (entry.target as HTMLElement).style.setProperty('--playing', entry.isIntersecting ? 'running' : 'paused');
+      }
+    });
+    document.querySelectorAll('[data-scene]').forEach(el => inView.observe(el));
+  }
+</script>

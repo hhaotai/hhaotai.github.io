@@ -1,0 +1,102 @@
+<!-- Set the initial theme before first paint. A manual choice takes precedence over Shanghai time. -->
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const chrome = document.getElementById('theme-color');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const read = key => {
+      try { return localStorage.getItem(key); } catch { return null; }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, value); } catch { /* Private browsing */ }
+    };
+    const selected = read('haotai-theme');
+    let preference = ['light', 'dark'].includes(selected) ? selected : 'auto';
+    let motion = read('haotai-motion') !== 'off';
+
+    function effectiveTheme() {
+      const hour = (new Date().getUTCHours() + 8) % 24;
+      return preference === 'auto' ? (hour >= 6 && hour < 18 ? 'light' : 'dark') : preference;
+    }
+
+    function paint(theme) {
+      root.dataset.theme = theme;
+      chrome.content = theme === 'dark' ? '#10151c' : '#faf8f2';
+    }
+    paint(effectiveTheme());
+    root.dataset.focus = read('haotai-focus') === 'sharp' ? 'sharp' : 'soft';
+    root.dataset.motion = motion && !reduced.matches ? 'on' : 'off';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const toggle = document.getElementById('theme-toggle');
+      const follow = document.getElementById('auto-theme');
+      const focus = document.getElementById('soft-focus');
+      const animate = document.getElementById('scene-motion');
+      const scene = document.querySelector('[data-landscape]');
+      const labels = document.body.dataset;
+      document.querySelector('.appearance').hidden = false;
+
+      function updateMotion() {
+        const enabled = motion && !reduced.matches;
+        animate.checked = enabled;
+        animate.disabled = reduced.matches;
+        document.getElementById('reduced-motion').hidden = !reduced.matches;
+        root.dataset.motion = enabled ? 'on' : 'off';
+      }
+      function syncLabels(theme) {
+        toggle.title = theme === 'dark' ? labels.themeToLight : labels.themeToDark;
+        toggle.setAttribute('aria-label', toggle.title);
+        follow.checked = preference === 'auto';
+      }
+
+      // Decode only the requested print before fading. A later click can cancel a pending swap.
+      let revision = 0;
+      async function refresh() {
+        const request = ++revision;
+        const theme = effectiveTheme();
+        syncLabels(theme);
+        if (theme === root.dataset.theme) return;
+        if (scene && scene.getBoundingClientRect().bottom > 0) {
+          const compact = matchMedia('(max-width: 520px)').matches ? 'Small' : '';
+          const image = new Image();
+          image.src = scene.dataset[theme + compact];
+          try { await image.decode(); } catch { /* CSS still provides a matching paper color. */ }
+        }
+        if (request !== revision) return;
+        const change = () => { if (request === revision) paint(theme); };
+        if (document.startViewTransition && root.dataset.motion === 'on' && !document.hidden) {
+          document.startViewTransition(change);
+        } else {
+          change();
+        }
+      }
+      function select(value) {
+        preference = value;
+        save('haotai-theme', value);
+        refresh();
+      }
+      toggle.addEventListener('click', () => select(effectiveTheme() === 'light' ? 'dark' : 'light'));
+      follow.addEventListener('change', () => select(follow.checked ? 'auto' : effectiveTheme()));
+      if (focus) {
+        focus.checked = root.dataset.focus === 'soft';
+        focus.addEventListener('change', () => {
+          root.dataset.focus = focus.checked ? 'soft' : 'sharp';
+          save('haotai-focus', root.dataset.focus);
+        });
+      }
+      animate.addEventListener('change', () => {
+        motion = animate.checked;
+        save('haotai-motion', motion ? 'on' : 'off');
+        updateMotion();
+      });
+      reduced.addEventListener('change', updateMotion);
+      updateMotion();
+      refresh();
+      const checkTime = () => {
+        if (!document.hidden && preference === 'auto' && effectiveTheme() !== root.dataset.theme) refresh();
+      };
+      window.setInterval(checkTime, 30000);
+      document.addEventListener('visibilitychange', checkTime);
+    });
+  })();
+</script>

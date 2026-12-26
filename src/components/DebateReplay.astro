@@ -1,0 +1,176 @@
+---
+import type { Locale } from '../utils/i18n';
+import { question, traces } from '../data/debate';
+interface Props { locale: Locale }
+const zh = Astro.props.locale === 'zh';
+const steps = zh ? ['初答', '第一轮', '第二轮', '第三轮'] : ['Initial', 'Round 1', 'Round 2', 'Round 3'];
+const insights = zh ? [
+  '两组的初答都错了。Qwen 组三票分散，按字母顺序取 A。Phi 组有两票选 F。',
+  '两组各有一票选对了 C，最终却都没选中它。Phi 组三票不同，按字母顺序取 B。',
+  'Phi 组以两票选中 C。Qwen 组三票不同，取 B。两组都没有全票一致，继续到第三轮。',
+  '多讨论一轮，Qwen 组把 B 改成了正确的 C，Phi 组却把正确的 C 改成了 D。',
+] : [
+  'Both groups start out wrong. Qwen splits three ways, so the alphabetical tie-break picks A. Two Phi agents choose F.',
+  'One agent in each group votes for C, but neither group picks it. A three-way tie leaves Phi with B.',
+  'Two votes give Phi the correct answer, C. Qwen ties and picks B. Neither group is unanimous, so both continue.',
+  'One more round reverses both results. Qwen switches from B to the correct C, while Phi abandons C for D.',
+];
+---
+
+<figure id="debate-trace" class="replay" aria-labelledby="trace-title">
+  <figcaption id="trace-title">
+    <span>MMLU-Pro #{question.id}</span>
+    <span>{zh ? '正确选项' : 'Answer key'} · {question.answer}</span>
+  </figcaption>
+  <fieldset>
+    <legend class="sr-only">{zh ? '选择要回看的轮次' : 'Select a round to replay'}</legend>
+    {steps.map((step, i) => (
+      <label>
+        <input class="sr-only" type="radio" name="trace" value={i} checked={i === 2} />
+        <span>{step}</span>
+      </label>
+    ))}
+  </fieldset>
+  <div aria-live="polite" aria-atomic="true">
+    {steps.map((step, index) => (
+      <div class="round" data-round={index}>
+        <table>
+          <caption class="sr-only">{step}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{zh ? '模型组' : 'Group'}</th>
+              <th scope="col">{zh ? '三名智能体投票' : 'Agent votes'}</th>
+              <th scope="col">{zh ? '结果' : 'Result'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {traces.map(({ name, rounds }) => {
+              const { votes, decision } = rounds[index];
+              const right = decision === question.answer;
+              return (
+                <tr>
+                  <th scope="row">{name}</th>
+                  <td>
+                    <span class="votes">
+                      {votes.map((vote, slot) => (
+                        <span class:list={['vote', { chosen: vote === decision }]}>
+                          <span class="sr-only">{zh ? `第 ${slot+1} 票` : `Agent ${slot+1} `}</span>
+                          {vote}
+                        </span>
+                      ))}
+                    </span>
+                  </td>
+                  <td class:list={['verdict', { right }]}>
+                    {decision}
+                    <span aria-hidden="true">{right ? '✓' : '×'}</span>
+                    <span class="sr-only">{right ? (zh ? '正确' : 'Correct') : (zh ? '错误' : 'Incorrect')}</span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p>{insights[index]}</p>
+      </div>
+    ))}
+  </div>
+  <details>
+    <summary>{zh ? '计票规则与原始记录' : 'Voting rule and source data'}</summary>
+    <p>{zh
+      ? '实心方块标出该组选中的选项。每组取票数最多的答案，平票时取字母顺序最靠前的一项。这里只回放两组各自的投票记录。'
+      : 'Filled squares mark the winning option. Each group picks the most frequent answer, breaking ties alphabetically. The votes come from two separate debates.'}</p>
+    <p>{zh ? '原始投票' : 'Ballots'} · {traces.map(t => (
+      <a href={t.source} target="_blank" rel="noopener noreferrer">{t.name} ↗</a>
+    ))}</p>
+    <small>DebateLedger · Xin Li, Mengbing Liu, Chau Yuen · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+  </details>
+</figure>
+
+<style>
+  figure {
+    min-width: 0;
+    padding: clamp(18px, 2.2vw, 34px);
+    background: var(--bg-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--ink-secondary);
+    font-size: 14px;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+    color: var(--muted);
+    font: 500 12px/1.55 var(--font-mono);
+  }
+  figcaption span + span { color: var(--emerald); }
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    min-inline-size: 0;
+    border: 0;
+    padding: 0;
+    margin: 12px 0 16px;
+  }
+  label { cursor: pointer; }
+  label > span {
+    display: grid;
+    min-height: 42px;
+    place-items: center;
+    border-bottom: 2px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  input:checked + span, label:hover span {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding-block: 5px; font: 500 13px/1.5 var(--font-mono); }
+  th { text-align: left; }
+  thead th { color: var(--muted); font: 500 12px/1.5 var(--font-sans); }
+  th:nth-child(2) { text-align: center; }
+  tr > :last-child { text-align: right; }
+  .votes { display: flex; justify-content: center; gap: clamp(4px, .6vw, 10px); }
+  .vote {
+    display: grid;
+    place-items: center;
+    width: 31px;
+    height: 29px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+  }
+  .vote.chosen { color: var(--bg); border-color: var(--ink); background: var(--ink); }
+  .verdict { font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .right { color: var(--emerald); }
+  .round { display: none; }
+  .replay:has([value="0"]:checked) [data-round="0"],
+  .replay:has([value="1"]:checked) [data-round="1"],
+  .replay:has([value="2"]:checked) [data-round="2"],
+  .replay:has([value="3"]:checked) [data-round="3"] { display: block; }
+  .round p { margin: 16px 0 9px; min-height: 4.8em; line-height: 1.6; text-wrap: pretty; }
+  details { border-top: 1px solid var(--line); font-size: 12px; line-height: 1.7; }
+  details p { margin-bottom: 8px; }
+  summary { cursor: pointer; font-weight: 600; padding-top: 12px; }
+  summary:hover, a:hover { color: var(--accent); }
+  a { display: inline-block; margin-inline-end: 4px; text-decoration: underline; }
+  small { font-size: 11px; color: var(--muted); }
+  @media (max-width: 480px) {
+    figure { padding: 16px 13px; }
+    .vote { width: 24px; height: 26px; }
+    label > span, th, td { font-size: 12px; }
+    .round p { min-height: 6.4em; }
+    figcaption { font-size: 11px; }
+    thead th { font-size: 11px; }
+  }
+  @supports not selector(:has(*)) {
+    fieldset { display: none; }
+    .round { display: block; }
+    .round caption { position: static; width: auto; height: auto; clip: auto; }
+  }
+  @media print {
+    .replay { display: none; }
+  }
+</style>

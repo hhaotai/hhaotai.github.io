@@ -1,0 +1,218 @@
+---
+import type { Locale } from '../utils/i18n';
+import { openSourceProjects } from '../data/site';
+import { models, count, debates, skipped, fixedCorrect, earlyCorrect } from '../data/debate';
+
+interface Props { locale: Locale }
+const zh = Astro.props.locale === 'zh';
+const lab = openSourceProjects.find(project => project.diagram === 'debate');
+const report = lab && `${lab.href}/${lab.example.path}`;
+const signed = (n: number) => n > 0 ? `+${n}` : String(n).replace('-', '−');
+---
+
+<figure class="experiment no-print" id="experiment" aria-labelledby="experiment-title">
+  <div class="container">
+    <div class="story">
+      <p class="kicker">LabPilot <span aria-hidden="true">/</span> MMLU-Pro</p>
+      <h3 id="experiment-title">{zh ? '什么时候可以少讨论一轮？' : 'When can agents stop debating?'}</h3>
+      <p>{zh
+        ? `回放 ${count(debates)} 场讨论。如果第二轮的三张有效票都投给了同一个答案，还值得继续讨论吗？`
+        : `In ${count(debates)} recorded debates, what happens if we stop when all three agents give the same valid answer in round two?`}</p>
+      <fieldset>
+        <legend class="sr-only">{zh ? '选择讨论规则' : 'Choose a stopping rule'}</legend>
+        <label>
+          <input class="sr-only" type="radio" name="rounds" value="all" />
+          <span>{zh ? '固定三轮' : 'Always run three'}</span>
+        </label>
+        <label>
+          <input class="sr-only" type="radio" name="rounds" value="early" checked />
+          <span>{zh ? '三票一致即停' : 'Stop on agreement'}</span>
+        </label>
+      </fieldset>
+      {report && <a class="report" href={report} target="_blank" rel="noopener noreferrer">
+        {zh ? '查看完整实验报告' : 'Read the full analysis'} <span aria-hidden="true">↗</span>
+      </a>}
+    </div>
+
+    <div class="results">
+      <div class="totals" aria-live="polite" aria-atomic="true">
+        <div>
+          <strong><span class="early">{count(earlyCorrect)}</span><span class="fixed">{count(fixedCorrect)}</span></strong>
+          {zh ? '答对场数' : 'Correct answers'}
+        </div>
+        <div>
+          <strong><span class="early">{count(skipped)}</span><span class="fixed">0</span></strong>
+          {zh ? '跳过第三轮的场数' : 'Third rounds skipped'}
+        </div>
+      </div>
+      <table>
+        <caption class="sr-only">{zh ? '各模型跳过第三轮的比例和相对固定三轮答对场数的变化' : 'Third rounds skipped and change in correct answers versus always running three rounds'}</caption>
+        <thead>
+          <tr><th scope="col">{zh ? '模型' : 'Model'}</th>
+            <th scope="col">{zh ? '第三轮跳过率' : 'Third rounds skipped'}</th>
+            <th scope="col">{zh ? '答对变化' : 'Δ correct'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {models.map(({name, n, skipped: skip, earlyDelta: delta}) => (
+            <tr>
+              <th scope="row">{name}</th>
+              <td>
+                <div class="row">
+                  <div class="track" aria-hidden="true"><div class="bar" style={{ '--portion': skip/n }}></div></div>
+                  <span class="early">{(100 * skip / n).toFixed(1)}%</span>
+                  <span class="fixed">0.0%</span>
+                </div>
+              </td>
+              <td>
+                <span class:list={['early', { loss: delta < 0, gain: delta > 0 }]}>{signed(delta)}</span>
+                <span class="fixed">0</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="insight">
+        <span class="early">{zh
+          ? '提前停止避免了 21 次由对改错，也错过了 12 次纠正。总体多答对 9 场，Qwen3-4B 却少答对 4 场。'
+          : 'Stopping early avoided 21 errors but missed 12 corrections. That’s 9 more correct answers overall, yet 4 fewer for Qwen3-4B.'}</span>
+        <span class="fixed">{zh
+          ? '所有讨论都以第三轮投票为准。这是计算各组答对场数变化的基准。'
+          : 'Every debate ends with a third vote. This is the baseline for the change in correct answers.'}</span>
+      </p>
+    </div>
+  </div>
+  <figcaption class="container">
+      {zh ? '离线回放' : 'Offline replay'} ·
+      <a href="https://huggingface.co/datasets/XINLI1997/DebateLedger" rel="noopener noreferrer" target="_blank">DebateLedger</a>
+      · Xin Li, Mengbing Liu, Chau Yuen · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+  </figcaption>
+</figure>
+
+<style>
+  .experiment {
+    --light: #fbf3e6;
+    --warm: #ff8966;
+    --secondary: #c3c8ca;
+    --hairline: #fdf9ee35;
+    --accent: var(--warm);
+    background: #1b242b;
+    color: var(--light);
+    padding: clamp(44px, 5vw, 80px) 0 24px;
+  }
+  .experiment > div {
+    display: grid;
+    grid-template-columns: .85fr 1.15fr;
+    gap: clamp(36px, 8vw, 132px);
+    align-items: center;
+  }
+  .kicker {
+    color: var(--warm);
+    font: 500 12px/1.4 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .kicker span { padding: 0 6px; }
+  h3 {
+    font: 410 clamp(40px, 4vw, 62px)/1.06 var(--font-serif);
+    letter-spacing: -.035em;
+    margin-block: .5em .32em;
+    text-wrap: balance;
+  }
+  :global(html[lang^='zh']) h3 { font-size: clamp(28px, 3vw, 42px); line-height: 1.4; }
+  .story > p:not(.kicker) { color: var(--secondary); max-width: 45ch; }
+  fieldset {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-inline-size: 0;
+    padding: 4px;
+    margin: 27px 0 16px;
+    border-radius: 7px;
+    background: #0f151a;
+    border: 1px solid var(--hairline);
+  }
+  label { flex: 1 0 auto; cursor: pointer; }
+  label span {
+    display: block;
+    padding: 11px clamp(10px, 1.15vw, 19px);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.4;
+    border-radius: 4px;
+    transition: color 180ms, background-color 180ms;
+  }
+  label:hover span { color: var(--warm); }
+  input:focus-visible + span { outline: 2px solid var(--warm); outline-offset: 2px; }
+  input:checked + span { color: #151e23; background: var(--light); }
+  .report {
+    display: block;
+    width: fit-content;
+    padding: 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .report span { margin-left: 6px; color: var(--warm); }
+  .report:hover, figcaption a:hover { color: var(--warm); }
+  .totals {
+    display: flex;
+    gap: 15%;
+    font-size: 13px;
+    color: var(--secondary);
+    margin-bottom: 24px;
+  }
+  strong {
+    display: block;
+    font: 400 clamp(40px, 4vw, 62px)/1 var(--font-serif);
+    letter-spacing: -.03em;
+    color: var(--light);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  table { width: 100%; border-collapse: collapse; font: 400 13px/1.5 var(--font-mono); }
+  th, td { text-align: right; padding-block: 8px; font-weight: 400; white-space: nowrap; }
+  th:first-child { text-align: left; }
+  thead { color: var(--secondary); font: 450 12px/1.4 var(--font-sans); border-bottom: 1px solid var(--hairline); }
+  thead th:nth-child(2) { text-align: left; }
+  tr > :nth-child(2) { width: 54%; padding-left: 15px; }
+  tr > :last-child { padding-left: 14px; }
+  .row { display: flex; align-items: center; gap: 14px; justify-content: space-between; }
+  .track { flex: 1; height: 7px; background: #ffffff20; }
+  .bar {
+    height: 100%;
+    transform: scaleX(var(--portion));
+    transform-origin: left;
+    transition: transform 460ms cubic-bezier(.19,1,.22,1);
+    background: var(--warm);
+  }
+  .fixed, .experiment:has([value='all']:checked) .early { display: none; }
+  .experiment:has([value='all']:checked) .fixed { display: inline; }
+  .experiment:has([value='all']:checked) .bar { transform: scaleX(0); }
+  .loss { color: var(--warm); }
+  .gain { color: #a8dcc8; }
+  .insight { margin-top: 15px; min-height: 4.8em; color: var(--secondary); font-size: 14px; line-height: 1.6; }
+  figcaption {
+    margin-top: clamp(28px, 3vw, 46px);
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+    font-size: 12px;
+    color: #afb7bf;
+  }
+  figcaption a { text-decoration: underline; }
+  @media (max-width: 980px) {
+    .experiment > div { grid-template-columns: 1fr; }
+    .story > p:not(.kicker) { max-width: 65ch; }
+    .story { max-width: 600px; }
+  }
+  @media (max-width: 540px) {
+    table { font-size: 11px; }
+    thead { font-size: 11px; }
+    .row { gap: 7px; }
+    th, td { white-space: normal; }
+    tbody th { white-space: nowrap; }
+    tr > :nth-child(2) { width: 49%; padding-left: 8px; }
+    tr > :last-child { padding-left: 8px; min-width: 5em; }
+    label span { font-size: 12px; padding-inline: 10px; }
+    .totals { gap: 10%; }
+  }
+</style>

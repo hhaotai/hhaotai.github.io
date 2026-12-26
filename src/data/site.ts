@@ -1,8 +1,3 @@
-import type { ImageMetadata } from 'astro';
-import heroScene from '../assets/scenery/background.jpg';
-import memoryScene from '../assets/scenery/memory.jpg';
-import evaluationScene from '../assets/scenery/evaluation.jpg';
-import reliabilityScene from '../assets/scenery/reliability.jpg';
 import type { Locale } from '../utils/i18n';
 
 export type LocalizedText = Record<Locale, string>;
@@ -14,35 +9,18 @@ export interface SocialLink {
 }
 
 export interface ResearchInterest {
-  id: string;
-  index: string;
-  tag: LocalizedText;
   title: LocalizedText;
   summary: LocalizedText;
-  questions: Record<Locale, string[]>;
-  keywords: Record<Locale, string[]>;
-  cover: ImageMetadata;
-  coverPosition: string;
-  sceneCaption: LocalizedText;
-  href?: string;
+  href: string;
+  diagram: 'preference' | 'team' | 'memory';
 }
 
-export interface OngoingProject {
-  id: string;
-  period: LocalizedText;
-  status: LocalizedText;
-  stealth: boolean;
-  title: LocalizedText;
-  role: LocalizedText;
+export interface OpenSourceProject {
+  name: string;
+  href: string;
   summary: LocalizedText;
-  highlights: Record<Locale, string[]>;
-  tags: Record<Locale, string[]>;
-  availabilityNote: LocalizedText;
-  /** Populate once the preprint or repository becomes public */
-  links?: Array<{
-    label: LocalizedText;
-    href: string;
-  }>;
+  example: { label: LocalizedText; path: string };
+  diagram?: 'diff' | 'debate';
 }
 
 export interface PublicationItem {
@@ -77,7 +55,7 @@ export interface AwardItem {
  * ============================================================================
  * Unified Personal Homepage Configuration (`src/data/site.ts`)
  * ============================================================================
- * Edit your personal details, research interests, ongoing projects,
+ * Edit your personal details, research interests, open-source projects,
  * publications, and education below. Sections with empty arrays (such as
  * `publications` or `awards`) automatically stay hidden in both UI and nav.
  */
@@ -90,7 +68,6 @@ export const profile = {
   initials: 'HH',
   email: '51295902036@stu.ecnu.edu.cn',
   github: 'https://github.com/hhaotai',
-  // 注意：ACL/ICML 双盲审稿期间，请勿将含论文具体题目与未公开细节的求职简历挂到公网
   cv: '',
   scholar: '',
   orcid: '',
@@ -99,54 +76,25 @@ export const profile = {
   avatarPosition: '50% 50%',
 
   role: {
-    en: 'Graduate Student in Software Engineering',
+    en: 'Master’s student in Software Engineering',
     zh: '软件工程硕士研究生',
   } satisfies LocalizedText,
   affiliation: {
     en: 'East China Normal University',
     zh: '华东师范大学 · 软件工程学院',
   } satisfies LocalizedText,
-  affiliationShort: {
-    en: 'ECNU · Shanghai',
-    zh: '华东师范大学 · 上海',
+  location: {
+    en: 'Shanghai, China',
+    zh: '中国 · 上海',
   } satisfies LocalizedText,
-  statusBadge: {
-    en: 'Researching Semi-Supervised LLMs & Continual Self-Evolution',
-    zh: '关注大模型半监督学习与自我持续进化',
-  } satisfies LocalizedText,
-  lead: {
-    en: 'Exploring how large language models learn reliably from unlabeled data—and evolve continuously through experience and feedback.',
-    zh: '探索大语言模型如何从海量无标注数据中稳健学习，以及如何在持续交互与反馈中实现可靠的自我进化。',
+  question: {
+    en: 'Can an agent learn from its own mistakes?',
+    zh: '智能体能从自己的错误中学习吗？',
   } satisfies LocalizedText,
   bio: {
-    en: 'I am pursuing Software Engineering at East China Normal University (ECNU), following my undergraduate degree in Computer Science and Technology at Huaqiao University. My current research centers on semi-supervised learning for large language models and continual self-evolution mechanisms—studying how models and agents can improve beyond static supervision without collapsing, forgetting, or losing reliability.',
-    zh: '目前就读于华东师范大学软件工程专业（本科毕业于华侨大学计算机科学与技术专业）。我当前的研究聚焦于大语言模型的半监督学习与自我持续进化机制——探索模型与智能体如何突破静态人工标注上限，在抑制噪声放大、灾难性遗忘与分布坍缩的前提下实现稳健的持续能力演进。',
+    en: 'I study how language models learn from human feedback and from each other. I build open-source tools to trace the decisions agents make.',
+    zh: '我研究大模型后训练，关注模型如何从人的反馈和智能体之间的讨论中学习。我也写开源工具，追溯智能体做出判断的依据。',
   } satisfies LocalizedText,
-  collaborationNote: {
-    en: 'Open to academic discussions and algorithm internship opportunities in LLM post-training, semi-supervised learning, and self-evolving agents.',
-    zh: '欢迎围绕大模型后训练、半监督学习与自我进化智能体展开学术交流，也期待相关方向的算法实习机会。',
-  } satisfies LocalizedText,
-
-  heroVisual: {
-    image: heroScene,
-    position: '56% 48%',
-    caption: {
-      en: 'Still from Studio Ghibli · The Wind Rises (© 2013 Studio Ghibli)',
-      zh: '画面取自吉卜力工作室《起风了》官方剧照（© 2013 Studio Ghibli）',
-    } satisfies LocalizedText,
-    cardLabel: {
-      en: 'CURRENT RESEARCH FOCUS',
-      zh: '当前研究重心',
-    } satisfies LocalizedText,
-    cardPillars: {
-      en: [
-        'Semi-Supervised Learning for LLMs',
-        'Continual Self-Evolution',
-        'Reliable Generalization & Evaluation',
-      ],
-      zh: ['大语言模型半监督学习', '模型与智能体的自我持续进化', '可验证泛化与可靠系统评估'],
-    },
-  },
 };
 
 export const socialLinks: SocialLink[] = [
@@ -166,212 +114,82 @@ export const socialLinks: SocialLink[] = [
 
 export const researchInterests: ResearchInterest[] = [
   {
-    id: 'semi-supervised-llm',
-    index: '01',
-    tag: {
-      en: 'LABEL-EFFICIENT LEARNING',
-      zh: '低标注高效学习',
-    },
-    title: {
-      en: 'Semi-Supervised Learning for LLMs',
-      zh: '大语言模型半监督学习',
-    },
+    title: { en: 'Preference learning', zh: '半监督偏好学习' },
     summary: {
-      en: 'High-quality human annotations are expensive and quickly saturate on specialized tasks. I study how LLMs can harness abundant unlabeled data safely—filtering noisy self-generated supervision, calibrating model confidence, and preventing confirmation bias across training rounds.',
-      zh: '高质量人工标注成本高昂且在复杂任务上极易触及天花板。我关注大语言模型如何安全高效地利用海量无标注数据：如何辨别与筛选高质量伪监督信号、校准模型置信度，并防止多轮自训练中的确认偏误与误差放大。',
+      en: 'A fluent answer can still ignore a user’s instructions. I study how to use a small set of human preferences and unlabeled prompts to teach models to follow instructions without sacrificing answer quality.',
+      zh: '回答看起来很流畅，却可能漏掉用户的要求。我研究如何结合少量偏好标注和大量未标注指令，让模型在遵循约束的同时给出有用的回答。',
     },
-    questions: {
-      en: [
-        'How can we separate genuinely informative unlabeled samples from high-confidence hallucinations?',
-        'What calibration or consistency signals prevent iterative self-training from amplifying early errors?',
-      ],
-      zh: [
-        '在缺乏人工真值标签时，如何区分“高价值伪标签”与“高置信度幻觉”？',
-        '怎样的置信度校准或一致性约束，才能防止多轮半监督自训练放大早期偏差？',
-      ],
+    href: `${profile.github}?tab=repositories`,
+    diagram: 'preference',
+  },
+  {
+    title: { en: 'Multi-agent learning', zh: '多智能体学习' },
+    summary: {
+      en: 'What can one agent learn from a team? I study how agents share evidence and combine reasoning, and whether a single model can use those skills on new tasks after training.',
+      zh: '多个智能体可以分头查找证据、交换信息，再一起做出判断。我关注单个模型能从这些协作经历中学到什么，以及它能否独立解决新的任务。',
     },
-    keywords: {
-      en: ['Semi-Supervised Learning', 'Pseudo-Labeling', 'Confidence Calibration'],
-      zh: ['半监督学习', '伪标签筛选', '置信度校准'],
+    href: `${profile.github}/LabPilot`,
+    diagram: 'team',
+  },
+  {
+    title: { en: 'Agent memory & evaluation', zh: '智能体记忆与评测' },
+    summary: {
+      en: 'An agent can reach the right answer for the wrong reason. I examine individual steps in a task to find where errors arise and when an earlier decision needs to be checked again.',
+      zh: '智能体有时会用错误的推理得到正确答案。我沿着任务轨迹检查每一步的依据，分析错误从何处开始，以及环境变化后哪些旧判断需要重新验证。',
     },
-    cover: evaluationScene,
-    coverPosition: '62% 35%',
-    sceneCaption: {
-      en: 'The Wind Rises · Open Sky',
-      zh: '《起风了》晴空试飞',
+    href: `${profile.github}/RepoPin`,
+    diagram: 'memory',
+  },
+];
+
+export const openSourceProjects: OpenSourceProject[] = [
+  {
+    name: 'RepoPin',
+    diagram: 'diff',
+    href: 'https://github.com/hhaotai/RepoPin',
+    summary: {
+      en: 'A local memory tool for coding agents. RepoPin ties a debugging decision to the lines that support it. When the code changes, it flags past decisions worth revisiting in Codex or Claude Code.',
+      zh: '为编程智能体保存跨会话的排查记录。RepoPin 把每条判断和对应的源码行关联起来，代码改动后，提醒 Codex 或 Claude Code 复核可能过时的结论。',
+    },
+    example: {
+      label: { en: 'Explore a pytest bug fix', zh: '查看 pytest 修复案例' },
+      path: 'blob/main/PLAN.md',
     },
   },
   {
-    id: 'self-evolution',
-    index: '02',
-    tag: {
-      en: 'CONTINUAL IMPROVEMENT',
-      zh: '闭环自主演进',
-    },
-    title: {
-      en: 'Continual Self-Evolution',
-      zh: '模型与智能体的自我持续进化',
-    },
+    name: 'LabPilot',
+    diagram: 'debate',
+    href: 'https://github.com/hhaotai/LabPilot',
     summary: {
-      en: 'Static frozen models struggle in open-ended, shifting environments. I investigate closed-loop self-evolution across weights, episodic memory, and workflows—understanding how systems turn interaction feedback into durable capability gains without suffering model collapse or catastrophic forgetting.',
-      zh: '参数冻结的静态模型难以适应开放且动态变化的真实环境。我研究跨越参数更新、记忆沉淀与工作流优化的闭环自我持续进化范式——探索系统如何将环境反馈转化为稳健的能力跃升，同时规避模型坍缩、奖励黑客与灾难性遗忘。',
+      en: 'What does a strong coding agent still need to become a good research assistant? With LabPilot, I’m exploring how Codex can check claims against raw data, find counterexamples and flag conclusions that need revision.',
+      zh: '当 Codex 已经能写代码、跑实验，离优秀的科研助手还差什么？我用 LabPilot 探索如何让它回到原始数据，找出平均值掩盖的反例，在证据变化时提醒研究者重新审视结论。',
     },
-    questions: {
-      en: [
-        'When does recursive self-improvement yield genuine generalization versus entropy collapse?',
-        'How should fast non-parametric memory updates coordinate with slower weight-level adaptation?',
-      ],
-      zh: [
-        '递归自我迭代在什么条件下能带来真实泛化跃升，又在什么边界上退化为分布坍缩？',
-        '快尺度的非参数记忆/策略演化与慢尺度的参数更新之间应如何协同？',
-      ],
-    },
-    keywords: {
-      en: ['Self-Evolving Agents', 'Continual Learning', 'Verifiable Feedback'],
-      zh: ['自我持续进化', '持续学习', '可验证反馈'],
-    },
-    cover: memoryScene,
-    coverPosition: '50% 65%',
-    sceneCaption: {
-      en: 'Spirited Away · Sea Railway',
-      zh: '《千与千寻》海上列车',
-    },
-  },
-  {
-    id: 'reliable-systems',
-    index: '03',
-    tag: {
-      en: 'GENERALIZATION & RELIABILITY',
-      zh: '泛化评估与系统可靠性',
-    },
-    title: {
-      en: 'Reliable & Generalizable Agent Systems',
-      zh: '可靠与泛化的智能体系统',
-    },
-    summary: {
-      en: 'Improvement only counts if it holds under unfamiliar constraints. Grounded in software engineering discipline, I care about rigorous evaluation beyond binary end-state accuracy, traceable intermediate decisions, and practical safeguards against silent failure modes.',
-      zh: '只有在陌生约束与分布偏移下依然成立的提升，才是真正的进化。结合软件工程视角，我同样关注超越二元成功率的细粒度诊断评测、可追溯的决策链路以及针对隐式失效的运行时防护机制。',
-    },
-    questions: {
-      en: [
-        'How can we detect silent reward hacking or shortcut overfitting during iterative evolution?',
-        'What evaluation protocols faithfully measure long-horizon stability across task shifts?',
-      ],
-      zh: [
-        '如何在持续进化过程中及早发现隐蔽的奖励黑客（Reward Hacking）与捷径过拟合？',
-        '怎样的评测协议能忠实度量跨任务分布偏移下的长程稳定性？',
-      ],
-    },
-    keywords: {
-      en: ['Out-of-Distribution Eval', 'Failure Analysis', 'AI Software Engineering'],
-      zh: ['分布外泛化评测', '失效归因', 'AI 软件工程'],
-    },
-    cover: reliabilityScene,
-    coverPosition: '58% 45%',
-    sceneCaption: {
-      en: 'My Neighbor Totoro · Summer Homestead',
-      zh: '《龙猫》夏日在乡间',
+    example: {
+      label: { en: 'Read the multi-agent debate analysis', zh: '阅读多智能体讨论实验分析' },
+      path: 'blob/main/examples/rounds/REPORT.md',
     },
   },
 ];
 
-/**
- * Ongoing Research Projects (Double-Blind Safe Pre-submission Summary)
- * =====================================================================
- * Only high-level problem areas are shown publicly to strictly comply with
- * ACL / ICML double-blind anonymity policies. Populate `links` or move
- * entries into `publications` once preprints/papers are officially public.
- */
-export const ongoingProjects: OngoingProject[] = [
+export const recentUpdates: { date: string; text: LocalizedText; href: string }[] = [
   {
-    id: 'llm-semi-supervised-learning',
-    period: {
-      en: '2026 — Present',
-      zh: '2026 — 至今',
+    date: '2026-12-17',
+    text: {
+      en: 'Traced the effect of stopping early in 6,925 debates with LabPilot.',
+      zh: '用 LabPilot 回放 6,925 场讨论，检查提前停止会改变哪些答案。',
     },
-    status: {
-      en: 'Manuscript in Preparation · Targeting ACL',
-      zh: '论文撰稿中 · 拟投 ACL（匿名脱敏）',
-    },
-    stealth: true,
-    title: {
-      en: 'Semi-Supervised Learning for Large Language Models',
-      zh: '大语言模型的半监督学习机制研究',
-    },
-    role: {
-      en: 'Ongoing Research · ECNU',
-      zh: '在研科研课题 · 华东师范大学',
-    },
-    summary: {
-      en: 'Studying label-efficient training paradigms that unlock large-scale unlabeled corpora for LLMs while controlling pseudo-label noise, confirmation bias, and calibration drift across iterative training stages.',
-      zh: '围绕大模型在标注稀缺场景下的高效训练问题，探索如何从大规模无标注数据中提取高信噪比的监督信号，并在多轮迭代中有效控制伪标签噪声、确认偏误与校准漂移。',
-    },
-    highlights: {
-      en: [
-        'Investigating principled supervision filtering and uncertainty-aware sample utilization under limited gold labels.',
-        'Analyzing stability and generalization behavior across diverse downstream NLP and reasoning tasks.',
-      ],
-      zh: [
-        '探索有限真值标注条件下兼顾数据利用率与信号可靠性的无标注样本筛选与利用范式。',
-        '系统分析不同下游任务与分布条件下的训练稳定性及泛化收益边界。',
-      ],
-    },
-    tags: {
-      en: ['Semi-Supervised Learning', 'LLM Post-Training', 'Data Efficiency'],
-      zh: ['大模型半监督', '后训练数据高效', '伪标签校准'],
-    },
-    availabilityNote: {
-      en: 'Exact paper title, methodological details, and repository are withheld to preserve double-blind review anonymity.',
-      zh: '为严格遵守双盲审稿匿名政策，具体论文题目、方法细节与实验代码暂不对外公开，待正式投稿公开后补充。',
-    },
+    href: `${profile.github}/LabPilot/blob/a5eee534b4af5907af5a31b48270923567493808/examples/rounds/REPORT.md`,
   },
   {
-    id: 'continual-self-evolution',
-    period: {
-      en: '2026 — Present',
-      zh: '2026 — 至今',
+    date: '2026-12-12',
+    text: {
+      en: 'Tested how RepoPin handles an outdated debugging note after a pytest fix.',
+      zh: '用 pytest 的一次修复，检验 RepoPin 能否识别过时的排查记录。',
     },
-    status: {
-      en: 'Manuscript in Preparation · Targeting ICML',
-      zh: '论文撰稿中 · 拟投 ICML（匿名脱敏）',
-    },
-    stealth: true,
-    title: {
-      en: 'Continual Self-Evolution for LLMs and Autonomous Agents',
-      zh: '大模型与智能体的自我持续进化机制研究',
-    },
-    role: {
-      en: 'Ongoing Research · ECNU',
-      zh: '在研科研课题 · 华东师范大学',
-    },
-    summary: {
-      en: 'Investigating mechanisms that enable LLMs and agents to continuously improve over sequential experience while balancing plasticity and stability—preventing catastrophic forgetting, reward hacking, and distribution collapse.',
-      zh: '面向开放环境中的长期任务交互，研究支持大模型与智能体持续自我进化的闭环机制，重点攻克迭代过程中的稳定性–可塑性权衡、灾难性遗忘抑制与退化风险防控。',
-    },
-    highlights: {
-      en: [
-        'Examining long-horizon self-evolution dynamics and failure modes under imperfect feedback signals.',
-        'Designing disciplined update and retention strategies to sustain continual gains across tasks.',
-      ],
-      zh: [
-        '深入刻画非完美反馈条件下长程自我迭代的演化动力学与典型退化现象。',
-        '探索面向多阶段持续演进的稳健更新与经验留存策略，保障跨任务持续增益。',
-      ],
-    },
-    tags: {
-      en: ['Continual Self-Evolution', 'Self-Improving Agents', 'Stability-Plasticity'],
-      zh: ['自我持续进化', '持续学习', '稳健演进机制'],
-    },
-    availabilityNote: {
-      en: 'Exact paper title, methodological details, and repository are withheld to preserve double-blind review anonymity.',
-      zh: '为严格遵守双盲审稿匿名政策，具体论文题目、方法细节与实验代码暂不对外公开，待正式投稿公开后补充。',
-    },
+    href: `${profile.github}/RepoPin/blob/ef9f07f4dd1c89ca94dd99d1bdca8343a86d011d/PLAN.md`,
   },
 ];
 
-/**
- * Publications (auto-hidden while empty; populate once preprints/papers go live)
- */
 export const publications: PublicationItem[] = [];
 
 export const education: EducationItem[] = [
@@ -381,7 +199,7 @@ export const education: EducationItem[] = [
       zh: '华东师范大学',
     },
     degree: {
-      en: 'Graduate Studies in Software Engineering',
+      en: 'Master’s student in Software Engineering',
       zh: '软件工程 · 硕士研究生',
     },
     department: {
@@ -398,8 +216,8 @@ export const education: EducationItem[] = [
     },
     current: true,
     notes: {
-      en: 'Focus: Semi-Supervised Learning for LLMs, Continual Self-Evolution, and Reliable AI Systems.',
-      zh: '研究方向：大语言模型半监督学习、自我持续进化机制与可靠智能体系统。',
+      en: 'My research focuses on language model post-training and multi-agent learning.',
+      zh: '研究方向为大模型后训练与多智能体学习。',
     },
   },
   {
@@ -436,12 +254,12 @@ export const ui = {
   en: {
     siteTitle: 'Haotai Huang · Academic Homepage',
     siteDescription:
-      'Haotai Huang — Software Engineering at East China Normal University (ECNU). Researching semi-supervised learning for LLMs, continual self-evolution, and reliable AI systems.',
+      'Haotai Huang, a master’s student at East China Normal University studying LLM post-training, multi-agent learning and agent evaluation. Open-source projects include RepoPin and LabPilot.',
     skipToContent: 'Skip to main content',
     nav: {
       about: 'About',
-      interests: 'Interests',
-      research: 'Ongoing Work',
+      interests: 'Research',
+      projects: 'Projects',
       publications: 'Publications',
       education: 'Education',
       notes: 'Notes',
@@ -458,30 +276,19 @@ export const ui = {
       printCv: 'Print view',
     },
     sections: {
-      interestsEyebrow: '01 / RESEARCH AGENDA',
-      interestsTitle: 'Research Interests',
-      interestsSubtitle: 'Core questions guiding my inquiry into label-efficient learning and continual self-evolution.',
-      keyQuestionsLabel: 'Guiding questions',
-
-      projectsEyebrow: '02 / WORK IN PROGRESS',
-      projectsTitle: 'Ongoing Research',
-      projectsSubtitle:
-        'Active research directions currently in manuscript preparation. Specific titles, method details, and repositories stay private prior to double-blind review.',
-      stealthNoticeTitle: 'Double-Blind Anonymity Notice',
-      stealthNoticeBody:
-        'To strictly respect ACL / ICML double-blind review policies, only high-level research themes are summarized here. Full preprints and codebases will be linked once publicly released; feel free to reach out via email for scholarly discussion.',
-
-      publicationsEyebrow: '03 / PUBLICATIONS',
-      publicationsTitle: 'Selected Publications',
+      interestsEyebrow: '01',
+      interestsTitle: 'Research interests',
+      projectsEyebrow: '02',
+      projectsTitle: 'Open-source projects',
+      publicationsEyebrow: '03',
+      publicationsTitle: 'Selected publications',
       publicationsSubtitle: 'Peer-reviewed papers and preprints.',
 
-      educationEyebrow: '03 / ACADEMIC BACKGROUND',
+      educationEyebrow: publications.length ? '04' : '03',
       educationTitle: 'Education',
-      educationSubtitle: 'Academic training in software engineering and computer science.',
 
-      notesEyebrow: '04 / RESEARCH NOTEBOOK',
-      notesTitle: 'Notes & Essays',
-      notesSubtitle: 'In-depth literature syntheses, conceptual frameworks, and critical reflections with references.',
+      notesEyebrow: publications.length ? '05' : '04',
+      notesTitle: 'Research notes',
       viewAllNotes: 'Browse all notes',
       emptyNotes: 'New reading notes and essays coming soon.',
     },
@@ -506,7 +313,6 @@ export const ui = {
     },
     footer: {
       rights: 'All rights reserved.',
-      ghibliCredit: 'Decorative scene stills courtesy of Studio Ghibli',
       builtWith: 'Typeset in Newsreader & Plus Jakarta Sans · Built with Astro',
       contactPrompt: 'Get in touch',
     },
@@ -514,12 +320,12 @@ export const ui = {
   zh: {
     siteTitle: 'Haotai Huang · 个人学术主页',
     siteDescription:
-      'Haotai Huang — 华东师范大学软件工程研究生。关注大语言模型半监督学习、自我持续进化机制与可靠智能体系统。',
+      'Haotai Huang，华东师范大学软件工程硕士研究生，研究大模型后训练、多智能体学习与智能体评测。开源项目包括 RepoPin 和 LabPilot。',
     skipToContent: '跳转至正文',
     nav: {
       about: '关于',
-      interests: '研究兴趣',
-      research: '在研课题',
+      interests: '研究方向',
+      projects: '开源项目',
       publications: '学术论文',
       education: '教育经历',
       notes: '研究笔记',
@@ -536,29 +342,19 @@ export const ui = {
       printCv: '打印简版',
     },
     sections: {
-      interestsEyebrow: '01 / RESEARCH AGENDA',
-      interestsTitle: '研究兴趣',
-      interestsSubtitle: '围绕大语言模型“高效半监督学习”与“稳健自我持续进化”所关注的核心科学问题。',
-      keyQuestionsLabel: '关注的具体问题',
-
-      projectsEyebrow: '02 / WORK IN PROGRESS',
-      projectsTitle: '在研课题',
-      projectsSubtitle: '当前正在推进的科研课题；为严格遵守双盲审稿匿名规范，公开主页仅做高层次方向概述。',
-      stealthNoticeTitle: '关于双盲审稿匿名期的说明',
-      stealthNoticeBody:
-        '以下课题正处于论文撰稿与投稿筹备阶段（目标会议：ACL / ICML），遵循双盲评审匿名要求，暂不公开具体题目、核心方法缩写与代码仓库；待正式公开后将第一时间补全预印本与开源链接，欢迎通过邮件交流探讨。',
-
-      publicationsEyebrow: '03 / PUBLICATIONS',
+      interestsEyebrow: '01',
+      interestsTitle: '研究方向',
+      projectsEyebrow: '02',
+      projectsTitle: '开源项目',
+      publicationsEyebrow: '03',
       publicationsTitle: '代表性论文',
       publicationsSubtitle: '已发表论文与公开预印本。',
 
-      educationEyebrow: '03 / ACADEMIC BACKGROUND',
+      educationEyebrow: publications.length ? '04' : '03',
       educationTitle: '教育背景',
-      educationSubtitle: '计算机科学与软件工程领域的学术训练经历。',
 
-      notesEyebrow: '04 / RESEARCH NOTEBOOK',
-      notesTitle: '研究笔记与文献综述',
-      notesSubtitle: '系统梳理领域脉络、方法优缺点剖析与经典文献笔记（支持 LaTeX 公式与参考文献索引）。',
+      notesEyebrow: publications.length ? '05' : '04',
+      notesTitle: '研究笔记',
       viewAllNotes: '查看全部笔记',
       emptyNotes: '研究笔记持续整理中。',
     },
@@ -582,7 +378,6 @@ export const ui = {
     },
     footer: {
       rights: '保留所有权利。',
-      ghibliCredit: '页面装饰剧照取自 Studio Ghibli 官方图库',
       builtWith: '基于 Astro 构建 · 支持中英双语与日夜阅读主题',
       contactPrompt: '邮件联系',
     },

@@ -6,16 +6,18 @@ import '@fontsource-variable/jetbrains-mono/wght.css';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 
-import { getImage } from 'astro:assets';
+import Appearance from '../components/Appearance.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { profile, ui } from '../data/site';
+import { profile, researchInterests, ui } from '../data/site';
 import { switchLocalePath, withBase, type Locale } from '../utils/i18n';
 
 interface Props {
   locale: Locale;
   title?: string;
   description?: string;
+  noindex?: boolean;
+  home?: boolean;
   /** Optional override path for the language switcher (e.g. matching translated note) */
   altLocaleHref?: string;
   articleMeta?: {
@@ -29,6 +31,8 @@ const {
   locale,
   title,
   description,
+  noindex = false,
+  home = false,
   altLocaleHref,
   articleMeta,
 } = Astro.props;
@@ -52,14 +56,10 @@ const zhUrl = new URL(
   siteOrigin,
 ).href;
 
-const ogImageAsset = await getImage({
-  src: profile.heroVisual.image,
-  width: 1200,
-  height: 630,
-  format: 'jpg',
-  quality: 84,
-});
-const ogImageUrl = new URL(ogImageAsset.src, siteOrigin).href;
+const ogImageUrl = new URL(withBase('haotai-huang.jpg'), siteOrigin).href;
+const ogImageAlt = locale === 'zh'
+  ? 'Haotai Huang，华东师范大学。红衣旅人站在山脊上眺望远山与红日。'
+  : 'Haotai Huang, East China Normal University. A hiker looking out across a mountain range under a red sun.';
 const rssHref = withBase(locale === 'zh' ? '/zh/rss.xml' : '/rss.xml');
 
 const jsonLd = articleMeta
@@ -95,16 +95,10 @@ const jsonLd = articleMeta
         name: profile.affiliation.en,
       },
       alumniOf: [
-        { '@type': 'CollegeOrUniversity', name: 'East China Normal University' },
         { '@type': 'CollegeOrUniversity', name: 'Huaqiao University' },
       ],
       sameAs: [profile.github].filter(Boolean),
-      knowsAbout: [
-        'Large Language Model Agents',
-        'Agent Learning and Memory',
-        'Software Engineering',
-        'AI System Reliability',
-      ],
+      knowsAbout: ['LLM post-training', ...researchInterests.map((area) => area.title.en)],
     };
 ---
 
@@ -116,47 +110,43 @@ const jsonLd = articleMeta
     <meta name="description" content={pageDescription} />
     <meta name="author" content={profile.name.en} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#faf9f5" id="theme-color" />
+    <meta name="theme-color" content="#faf8f2" id="theme-color" />
     <meta name="generator" content={Astro.generator} />
 
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
-    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+        <link rel="alternate" hreflang="x-default" href={enUrl} />
+      </>
+    )}
     <link rel="alternate" type="application/rss+xml" title={`${profile.name[locale]} · RSS`} href={rssHref} />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
-    <link rel="icon" href={withBase('favicon.ico')} sizes="any" />
 
     <meta property="og:type" content={articleMeta ? 'article' : 'website'} />
     <meta property="og:site_name" content={profile.name[locale]} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <title>{pageTitle}</title>
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    <script is:inline>
-      (() => {
-        let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        try {
-          const saved = localStorage.getItem('haotai-theme');
-          if (saved === 'light' || saved === 'dark') theme = saved;
-        } catch (_) {}
-        document.documentElement.dataset.theme = theme;
-        document
-          .getElementById('theme-color')
-          ?.setAttribute('content', theme === 'dark' ? '#0c111b' : '#faf9f5');
-      })();
-    </script>
+    <Appearance />
   </head>
 
   <body
@@ -174,7 +164,7 @@ const jsonLd = articleMeta
       <slot />
     </main>
 
-    <Footer locale={locale} />
+    <Footer locale={locale} home={home} />
 
     <p class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></p>
 
@@ -182,57 +172,6 @@ const jsonLd = articleMeta
       (() => {
         const root = document.documentElement;
         const body = document.body;
-        const toggle = document.getElementById('theme-toggle');
-        const themeColor = document.getElementById('theme-color');
-        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-
-        function getSavedTheme() {
-          try {
-            const saved = localStorage.getItem('haotai-theme');
-            return saved === 'light' || saved === 'dark' ? saved : null;
-          } catch (_) {
-            return null;
-          }
-        }
-
-        function applyTheme(theme, persist = false) {
-          const isDark = theme === 'dark';
-          root.dataset.theme = isDark ? 'dark' : 'light';
-          const label = isDark
-            ? body.dataset.themeToLight || 'Switch to light mode'
-            : body.dataset.themeToDark || 'Switch to dark mode';
-          toggle?.setAttribute('aria-label', label);
-          toggle?.setAttribute('title', label);
-          themeColor?.setAttribute('content', isDark ? '#0c111b' : '#faf9f5');
-          if (persist) {
-            try {
-              localStorage.setItem('haotai-theme', root.dataset.theme);
-            } catch (_) {}
-          }
-        }
-
-        if (toggle) {
-          applyTheme(root.dataset.theme || 'light');
-          toggle.addEventListener('click', () => {
-            applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
-          });
-        }
-
-        systemTheme.addEventListener('change', () => {
-          if (!getSavedTheme()) {
-            applyTheme(systemTheme.matches ? 'dark' : 'light');
-          }
-        });
-
-        // Header elevation on scroll
-        const header = document.querySelector('.site-header');
-        const updateHeaderScroll = () => {
-          if (!header) return;
-          header.classList.toggle('is-scrolled', window.scrollY > 12);
-        };
-        updateHeaderScroll();
-        window.addEventListener('scroll', updateHeaderScroll, { passive: true });
-
         // Accessible toast notifications
         const toast = document.getElementById('toast');
         let toastTimer;
@@ -253,7 +192,7 @@ const jsonLd = articleMeta
               await navigator.clipboard.writeText(email);
               window.__showToast(body.dataset.emailCopied || 'Email copied');
             } catch (_) {
-              const link = document.getElementById('hero-email-link');
+              const link = document.getElementById('contact-email');
               if (link) {
                 const range = document.createRange();
                 range.selectNodeContents(link);

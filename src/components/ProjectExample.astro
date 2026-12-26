@@ -1,0 +1,46 @@
+---
+import type { OpenSourceProject } from '../data/site';
+import DebateReplay from './DebateReplay.astro';
+import type { Locale } from '../utils/i18n';
+
+interface Props {
+  diagram: NonNullable<OpenSourceProject['diagram']>;
+  locale: Locale;
+}
+
+const { diagram, locale } = Astro.props;
+const zh = locale === 'zh';
+---
+
+{diagram === 'debate' ? <DebateReplay locale={locale} /> : (
+  <figure>
+    <figcaption>pytest #10051 · logging.py</figcaption>
+    <pre><del>− self.handler.reset()</del><ins>+ self.handler.clear()</ins></pre>
+    <p>{zh ? '两条示例笔记都引用了这行代码。重新检查后，只有关于 get_records("call") 的判断需要修改。'
+      : 'Two sample notes cite this line. Only the claim about get_records("call") needs revision.'}</p>
+  </figure>
+)}
+
+<style>
+  figure {
+    min-width: 0;
+    padding: clamp(20px, 2.5vw, 36px);
+    background: var(--bg-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--ink-secondary);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  figcaption {
+    text-align: left;
+    color: var(--muted);
+    font: 12px/1.5 var(--font-mono);
+  }
+  pre { margin: 16px 0; }
+  pre { overflow-wrap: anywhere; font: clamp(12px, 1.1vw, 15px)/1.9 var(--font-mono); white-space: pre-wrap; }
+  del, ins { display: block; padding: 2px 10px; text-decoration: none; }
+  del { color: var(--accent); background: var(--accent-soft); }
+  ins { color: var(--emerald); background: var(--emerald-soft); }
+  @media (max-width: 420px) { figure { padding-inline: 14px; font-size: 12.5px; } }
+  p { color: var(--body); overflow-wrap: anywhere; }
+</style>

@@ -1,13 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Haotai Huang</title>
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e3a8a"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <rect x="3" y="3" width="58" height="58" rx="12.5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
-  <path fill="#faf9f5" d="M13 18h5.2v11.2h8.6V18H32v28h-5.2V34H18.2v12H13V18zm21.5 0h5.2v11.2h8.6V18h5.2v28h-5.2V34h-8.6v12h-5.2V18z"/>
-  <circle cx="54.5" cy="44" r="3" fill="#93c5fd"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>HH</title>
+  <path fill="#c33e23" d="m4 2 14-.2 1 .9.5-.9L41 1q5 0 5.5 4l.3 12-1 1.4 1 1-.1 20.4q-.1 6-4.5 6l-10 .3-1.8-1-1.1.9L6 47q-5-.2-4.6-5L1 31l1-1.7-1-.4.4-22Q1.5 2 4 2Z"/>
+  <path fill="#fff2dd" d="M7.9 9.2q3.6-.9 5.4-.8l-.6 15.2 9.2-5 .1-10.5 5.1-.6-.6 19.6 8.6-4.9.4-14.2 5-.5-.9 31.6-4.9.5.4-12.4L26.4 32l-.2 8-5.2.2.6-16.5-9.1 5-.3 11.2-4.9.3Z"/>
+  <path fill="none" stroke="#fff2dd" stroke-width="1" opacity=".84" d="m5 16 .2-10 12-.6M22 5l19.3-.5q2 0 2 2V17M43 22l-.5 20-13 .6M24 43 5 43.7l-.2-19"/>
 </svg>
